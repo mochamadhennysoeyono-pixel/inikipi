@@ -1,0 +1,204 @@
+/*
+ * ============================================================
+ * CLOUD SAVE — simpan & muat kembali pekerjaan tiap tool ke akun
+ * ============================================================
+ * Selama ini hasil kerja di tiap tool (form yang diisi, hasil AI,
+ * "Kamus Saya"/"Scorecard Saya", dsb.) hanya hidup di browser sesi
+ * itu -- kalau tab ditutup atau pindah device, kerjanya hilang
+ * kecuali sempat diunduh manual. Modul ini memberi satu slot
+ * penyimpanan per tool per user di Supabase (tabel tool_workspaces,
+ * RLS ketat per user), dipakai lewat 2 fungsi sederhana yang
+ * dipanggil dari kode masing-masing tool:
+ *
+ *   await CloudSave.save('Kamus_Kompetensi_Builder_Library.html', {...state...});
+ *   const { ok, data } = await CloudSave.load('Kamus_Kompetensi_Builder_Library.html');
+ *
+ * "state" adalah objek JS apa pun yang bisa di-JSON.stringify --
+ * tiap tool bebas menentukan sendiri apa yang perlu disimpan
+ * (biasanya: input form + hasil AI terakhir + koleksi pilihan user).
+ *
+ * Dipakai lewat:
+ *   <script src="cloud-save.js"></script>
+ *
+ * Kalau shell-widgets.js sudah dimuat di halaman yang sama, modul
+ * ini memakai ULANG client Supabase yang sama (window.__uwkSupabase)
+ * supaya tidak ada dua koneksi/instance client di satu halaman. Kalau
+ * belum ada (mis. dipakai di halaman tanpa shell-widgets.js), modul
+ * ini memuat sendiri config.js & supabase-js seperlunya.
+ *
+ * Hanya bekerja untuk user yang sedang login -- kalau belum login,
+ * save()/load() mengembalikan { ok:false, reason:'not_logged_in' }
+ * tanpa melempar error, supaya kode pemanggil bisa menampilkan pesan
+ * yang sesuai (bukan crash).
+ * ============================================================
+ */
+window.CloudSave = (function(){
+  const TABLE = 'tool_workspaces';
+  const WORKSPACE = 'default';
+
+  function loadExternalScript(src){
+    return new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => resolve(true);
+      s.onerror = () => resolve(false); // jangan reject -- biarkan pemanggil tetap dapat fallback ok:false
+      document.head.appendChild(s);
+    });
+  }
+
+  let clientPromise = null;
+  function ensureClient(){
+    if(clientPromise) return clientPromise;
+    clientPromise = (async () => {
+      if(window.__uwkSupabase) return window.__uwkSupabase;
+      if(window.__uwkSupabaseReady){
+        await window.__uwkSupabaseReady;
+        if(window.__uwkSupabase) return window.__uwkSupabase;
+      }
+      // Fallback mandiri (dipakai kalau shell-widgets.js tidak ada di halaman ini)
+      if(typeof window.SUPABASE_CONFIG === 'undefined'){
+        await loadExternalScript('config.js');
+      }
+      if(typeof window.supabase === 'undefined'){
+        await loadExternalScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+      }
+      const cfg = window.SUPABASE_CONFIG || {};
+      if(cfg.url && cfg.anonKey && window.supabase && window.supabase.createClient){
+        window.__uwkSupabase = window.supabase.createClient(cfg.url, cfg.anonKey);
+      }
+      return window.__uwkSupabase || null;
+    })();
+    return clientPromise;
+  }
+
+  async function getUserId(){
+    const client = await ensureClient();
+    if(!client) return null;
+    try{
+      const { data } = await client.auth.getSession();
+      return (data && data.session && data.session.user && data.session.user.id) || null;
+    }catch(e){
+      return null;
+    }
+  }
+
+  async function isLoggedIn(){
+    return !!(await getUserId());
+  }
+
+  async function save(toolFile, stateObj){
+    const client = await ensureClient();
+    const userId = await getUserId();
+    if(!client || !userId) return { ok:false, reason:'not_logged_in' };
+    try{
+      const { error } = await client.from(TABLE).upsert({
+        user_id: userId,
+        tool_file: toolFile,
+        workspace_name: WORKSPACE,
+        data: stateObj,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'user_id,tool_file,workspace_name' });
+      if(error) return { ok:false, reason: error.message };
+      return { ok:true };
+    }catch(e){
+      return { ok:false, reason: (e && e.message) || 'Gagal menyimpan ke akun.' };
+    }
+  }
+
+  async function load(toolFile){
+    const client = await ensureClient();
+    const userId = await getUserId();
+    if(!client || !userId) return { ok:false, reason:'not_logged_in' };
+    try{
+      const { data, error } = await client.from(TABLE)
+        .select('data, updated_at')
+        .eq('user_id', userId)
+        .eq('tool_file', toolFile)
+        .eq('workspace_name', WORKSPACE)
+        .maybeSingle();
+      if(error) return { ok:false, reason: error.message };
+      if(!data) return { ok:true, data:null };
+      return { ok:true, data: data.data, updatedAt: data.updated_at };
+    }catch(e){
+      return { ok:false, reason: (e && e.message) || 'Gagal memuat dari akun.' };
+    }
+  }
+
+  async function remove(toolFile){
+    const client = await ensureClient();
+    const userId = await getUserId();
+    if(!client || !userId) return { ok:false, reason:'not_logged_in' };
+    try{
+      const { error } = await client.from(TABLE).delete().eq('user_id', userId).eq('tool_file', toolFile).eq('workspace_name', WORKSPACE);
+      if(error) return { ok:false, reason: error.message };
+      return { ok:true };
+    }catch(e){
+      return { ok:false, reason: (e && e.message) || 'Gagal menghapus data tersimpan.' };
+    }
+  }
+
+  // ============================================================
+  // ALUR DATA ANTAR-TOOL — tarik satu field spesifik dari data
+  // tersimpan TOOL LAIN milik user yang sama (mis. Kamus Kompetensi
+  // yang sudah disimpan di Kamus Kompetensi Builder, ditarik langsung
+  // dari CV-JD Matching Studio -- tanpa perlu ekspor/unduh/unggah
+  // file manual). RLS tetap membatasi per user_id seperti biasa;
+  // "tool lain" di sini hanya berarti tool_file yang berbeda dari
+  // file yang sedang dibuka, bukan celah keamanan baru.
+  //
+  // producerToolFile: nama file tool sumber (mis.
+  //   'Kamus_Kompetensi_Builder_Library.html').
+  // exportField: nama field di dalam `data` tool sumber yang berisi
+  //   snapshot siap-pakai (mis. 'competencyDictionaryExport') --
+  //   tiap tool sumber bertanggung jawab menyimpan snapshotnya
+  //   sendiri lewat window.uwkCloudSave.collect() miliknya, dengan
+  //   bentuk (shape) yang identik dengan file JSON yang biasa
+  //   diekspor/diunduh tool tsb, supaya satu-satunya sumber kebenaran
+  //   bentuk data tetap di tool sumber.
+  //
+  // Return: { ok:true, data: <isi field, atau null kalau belum ada>,
+  //   updatedAt } atau { ok:false, reason:'not_logged_in'|'...' }.
+  async function loadField(producerToolFile, exportField){
+    const res = await load(producerToolFile);
+    if(!res.ok) return res;
+    if(!res.data || res.data[exportField] == null) return { ok:true, data:null };
+    return { ok:true, data: res.data[exportField], updatedAt: res.updatedAt };
+  }
+
+  // ============================================================
+  // FORM FIELD HELPER — auto-tangkap semua input/select/textarea
+  // ============================================================
+  // Banyak tool punya puluhan field form (mis. HR Strategic Metrics Studio).
+  // Daripada mengetik ulang daftar ID satu-satu di tiap tool (rawan typo &
+  // ketinggalan), fungsi ini otomatis menangkap SEMUA input/select/textarea
+  // yang punya atribut id di dalam sebuah container (default: <main>, supaya
+  // TIDAK ikut menangkap field dari widget mengambang shell-widgets.js yang
+  // ditempel di document.body, seperti input nominal donasi). Field
+  // password (API key) & file SENGAJA dilewati -- tidak pernah disimpan.
+  function collectFormFields(containerSelector){
+    const root = document.querySelector(containerSelector || 'main') || document;
+    const out = {};
+    root.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
+      if(el.type === 'password' || el.type === 'file') return;
+      if(el.type === 'checkbox' || el.type === 'radio'){ out[el.id] = el.checked; }
+      else{ out[el.id] = el.value; }
+    });
+    return out;
+  }
+
+  function applyFormFields(data){
+    if(!data) return;
+    // document.getElementById cukup -- id bersifat unik se-dokumen, tidak perlu
+    // dibatasi container seperti saat mengumpulkan (collectFormFields dibatasi
+    // ke <main> supaya TIDAK ikut menangkap; tapi memulihkan ke elemen manapun
+    // dengan id yang cocok tetap aman karena id itu sendiri sudah spesifik).
+    Object.keys(data).forEach(id => {
+      const el = document.getElementById(id);
+      if(!el) return;
+      if(el.type === 'checkbox' || el.type === 'radio'){ el.checked = !!data[id]; }
+      else{ el.value = data[id]; }
+    });
+  }
+
+  return { save, load, remove, isLoggedIn, loadField, collectFormFields, applyFormFields };
+})();

@@ -1,0 +1,184 @@
+/*
+ * ============================================================
+ * KONFIGURASI SUPABASE — WAJIB DIISI SEBELUM WEBSITE BISA DIPAKAI
+ * ============================================================
+ * 1. Buat project gratis di https://supabase.com
+ * 2. Buka Project Settings → API
+ * 3. Salin "Project URL" dan "anon public" key ke bawah ini
+ * 4. Simpan file ini — semua halaman (index.html, dashboard.html)
+ *    akan otomatis memakainya.
+ *
+ * CATATAN KEAMANAN: "anon public" key ini AMAN ditaruh di kode
+ * frontend (bukan rahasia) — itu memang fungsinya, dibatasi oleh
+ * Row Level Security (RLS) di sisi Supabase. JANGAN pernah taruh
+ * "service_role key" di file ini atau di kode frontend manapun.
+ * ============================================================
+ */
+window.SUPABASE_CONFIG = {
+  url: 'https://hxtpusajamuaoedzdmvu.supabase.co',
+  anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh4dHB1c2FqYW11YW9lZHpkbXZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3NzIwMDcsImV4cCI6MjA5OTM0ODAwN30.rW7L51yiGgQB6s4sHyuYcAwJdJBYjl8rGdaTY6mxVG8'
+};
+
+/*
+ * ============================================================
+ * KONFIGURASI TOMBOL "BERIKAN APRESIASI"
+ * ============================================================
+ * Isi salah satu atau beberapa link di bawah. Kosongkan (string
+ * kosong '') untuk tombol yang tidak dipakai — otomatis
+ * disembunyikan.
+ * ============================================================
+ */
+window.APRESIASI_CONFIG = {
+  qris: '',        // path/URL gambar QRIS statis Anda, cth. 'assets/qris-sylvanus.png'
+  trakteer: '',    // cth. 'https://trakteer.id/username-anda'
+  saweria: '',     // cth. 'https://saweria.co/username-anda'
+  note: 'Semua tools ini gratis dipakai. Apresiasi bersifat sukarela, jumlah sepenuhnya Anda yang tentukan — bukan syarat untuk mengakses tools apapun.'
+};
+
+/*
+ * ============================================================
+ * KONFIGURASI TOMBOL "BUTUH KONSULTASI LEBIH LANJUT?"
+ * ============================================================
+ * Fallback offline saja — nilai yang sebenarnya dipakai diambil
+ * dari tabel site_settings (key: konsultasi_email), yang bisa
+ * diubah admin lewat admin.html tanpa perlu deploy ulang.
+ * ============================================================
+ */
+window.KONSULTASI_CONFIG = {
+  email: 'support@uwongke.com'
+};
+
+/*
+ * ============================================================
+ * KONFIGURASI PEMBAYARAN MIDTRANS ("Beri Apresiasi") — FALLBACK
+ * ============================================================
+ * HANYA Client Key yang boleh ada di sini — Client Key MEMANG
+ * didesain aman untuk kode frontend (dipakai Snap.js di browser),
+ * sama seperti "anon key" Supabase di atas.
+ *
+ * CATATAN: nilai clientKey di bawah ini HANYA dipakai sebagai
+ * fallback. Nilai yang sebenarnya dipakai situs diambil lebih
+ * dulu dari tabel site_settings (key: midtrans_client_key), yang
+ * bisa diubah admin lewat admin.html -> Pengaturan Situs tanpa
+ * perlu deploy ulang. Sandbox/Production terdeteksi OTOMATIS dari
+ * awalan key ("SB-" = Sandbox) -- tidak perlu diset manual.
+ *
+ * JANGAN PERNAH taruh Server Key Midtrans di file ini atau di kode
+ * frontend manapun. Server Key hanya boleh ada sebagai Environment
+ * Variable "MIDTRANS_SERVER_KEY" di Vercel (Project Settings ->
+ * Environment Variables), dipakai oleh api/midtrans-create-transaction.js,
+ * api/midtrans-notification.js, dan api/admin-delete-user.js.
+ *
+ * Cara isi clientKey di bawah (opsional, kalau ingin fallback tanpa
+ * mengandalkan admin.html):
+ * 1. Login ke dashboard Midtrans (sandbox.midtrans.com untuk uji coba,
+ *    atau dashboard.midtrans.com untuk production).
+ * 2. Settings -> Access Keys -> salin "Client Key" (BUKAN Server Key).
+ * 3. Tempel di antara tanda kutip di bawah.
+ * ============================================================
+ */
+window.MIDTRANS_CONFIG = {
+  clientKey: 'ISI_CLIENT_KEY_SANDBOX_ANDA_DI_SINI'
+};
+
+/*
+ * ============================================================
+ * DAFTAR 25 APLIKASI — dipakai oleh dashboard.html
+ * ============================================================
+ * Tambahkan aplikasi baru dengan menambah satu baris di array
+ * ini. "file" harus persis sama dengan nama file .html di folder
+ * yang sama dengan website ini.
+ * ============================================================
+ */
+window.HR_TOOLS = [
+  // ---- Strategi & Perencanaan ----
+  { file:'01_BMC_Studio.html', title:'Business Model Canvas Studio', desc:'Susun & analisis Business Model Canvas, plus Value Proposition Canvas & Lean Canvas dalam satu tempat.', category:'Strategi & Perencanaan' },
+  { file:'HR_Strategic_Metrics_Studio.html', title:'HR Strategic Metrics Studio', desc:'Bangun dashboard metrik HR strategis yang selaras dengan tujuan bisnis.', category:'Strategi & Perencanaan' },
+  { file:'Workforce_Scenario_Simulator.html', title:'Workforce Scenario Simulator', desc:'Simulasikan skenario tenaga kerja (headcount, biaya, pertumbuhan) beberapa tahun ke depan.', category:'Strategi & Perencanaan' },
+  { file:'HR_Operating_Budget_Cockpit.html', title:'HR Operating Budget Cockpit', desc:'Kelola & pantau anggaran operasional fungsi HR secara terpusat.', category:'Strategi & Perencanaan' },
+  { file:'Balanced_Scorecard_Simulator_KPI_Library.html', title:'Balanced Scorecard Simulator & KPI Library', desc:'Susun scorecard 4 perspektif & rekomendasi KPI terbobot sesuai konteks organisasi, lengkap pustaka KPI umum.', category:'Strategi & Perencanaan' },
+
+  // ---- Rekrutmen & Arsitektur Jabatan ----
+  { file:'Kamus_Kompetensi_Builder_Library.html', title:'Kamus Kompetensi Builder & Library', desc:'Susun kamus kompetensi 3 tier (inti/manajerial/teknis) lengkap level proficiency & indikator perilaku, plus pustaka kompetensi umum.', category:'Rekrutmen & Arsitektur Jabatan' },
+  { file:'02_Job_Description_Generator.html', title:'Job Description Generator', desc:'Susun deskripsi jabatan yang lengkap & terstruktur dengan cepat.', category:'Rekrutmen & Arsitektur Jabatan' },
+  { file:'03_Job_Evaluation_Studio.html', title:'Job Evaluation Studio', desc:'Evaluasi & bandingkan bobot jabatan untuk struktur grading yang adil.', category:'Rekrutmen & Arsitektur Jabatan' },
+  { file:'04_Job_Description_Analysis_Studio.html', title:'Job Description Analysis Studio', desc:'Analisis kualitas & kelengkapan deskripsi jabatan yang sudah ada.', category:'Rekrutmen & Arsitektur Jabatan' },
+  { file:'05_CV_JD_Matching_Studio.html', title:'CV-JD Matching Studio', desc:'Cocokkan CV kandidat terhadap deskripsi jabatan secara sistematis.', category:'Rekrutmen & Arsitektur Jabatan' },
+
+  // ---- Talenta & Kinerja ----
+  { file:'06_Onboarding_Experience_Tracker.html', title:'Onboarding Experience Tracker', desc:'Pantau pengalaman & progres onboarding karyawan baru.', category:'Talenta & Kinerja' },
+  { file:'07_ONA_Organizational_Network_Analysis.html', title:'Organizational Network Analysis (ONA)', desc:'Petakan jaringan kolaborasi & pengaruh informal dalam organisasi.', category:'Talenta & Kinerja' },
+  { file:'08_Talent_Succession_9Box_Simulator.html', title:'Talent Succession 9-Box Simulator', desc:'Petakan talenta di matriks 9-box untuk perencanaan suksesi.', category:'Talenta & Kinerja' },
+  { file:'Performance_Calibration_Facilitator.html', title:'Performance Calibration Facilitator', desc:'Fasilitasi sesi kalibrasi penilaian kinerja lintas tim agar adil & konsisten.', category:'Talenta & Kinerja' },
+  { file:'Retention_Risk_Predictor.html', title:'Retention Risk Predictor', desc:'Identifikasi indikator risiko karyawan berpotensi resign.', category:'Talenta & Kinerja' },
+  { file:'Skills_Inventory_Talent_Marketplace.html', title:'Skills Inventory & Talent Marketplace', desc:'Petakan inventaris keterampilan & mobilitas talenta internal.', category:'Talenta & Kinerja' },
+  { file:'Payroll_Pesangon_Simulator.html', title:'Payroll & Pesangon Simulator', desc:'Hitung gaji, BPJS, PPh 21 (TER), pesangon, zakat, dan performance-to-payout bridge.', category:'Talenta & Kinerja', usesAI:false },
+
+  // ---- Organisasi & Proses ----
+  { file:'09_Workload_Analysis_Studio.html', title:'Workload Analysis Studio', desc:'Analisis beban kerja untuk menentukan kebutuhan headcount yang tepat.', category:'Organisasi & Proses' },
+  { file:'10_SOP_Generator_Studio.html', title:'SOP Generator Studio', desc:'Susun Standard Operating Procedure yang rapi & terstruktur.', category:'Organisasi & Proses' },
+
+  // ---- Kompensasi ----
+  { file:'Compensation_Equity_Benchmarking_Analyzer.html', title:'Compensation Equity & Benchmarking Analyzer', desc:'Analisis kesetaraan & benchmarking kompensasi internal-eksternal.', category:'Kompensasi' },
+
+  // ---- Hukum Ketenagakerjaan & Kepatuhan ----
+  { file:'Compliance_Tracker_Ketenagakerjaan.html', title:'Compliance Tracker Ketenagakerjaan', desc:'Checklist kepatuhan hukum ketenagakerjaan terkini, dengan penilaian risiko.', category:'Hukum Ketenagakerjaan & Kepatuhan' },
+  { file:'PKWT_PKWTT_Studio.html', title:'PKWT/PKWTT Studio', desc:'Susun draf Perjanjian Kerja (PKWT/PKWTT) lengkap dengan lampiran perhitungan.', category:'Hukum Ketenagakerjaan & Kepatuhan' },
+  { file:'PP_PKB_Studio.html', title:'Peraturan Perusahaan & PKB Studio', desc:'Susun draf Peraturan Perusahaan atau Perjanjian Kerja Bersama.', category:'Hukum Ketenagakerjaan & Kepatuhan' },
+
+  // ---- Budaya & Perubahan ----
+  { file:'AI_Readiness_Reskilling_Studio.html', title:'AI Readiness & Reskilling Studio', desc:'Nilai kesiapan organisasi menghadapi AI & susun rencana reskilling.', category:'Budaya & Perubahan' },
+  { file:'Employee_Engagement_Survey_Analyzer.html', title:'Employee Engagement Survey Analyzer', desc:'Analisis hasil survei keterlibatan karyawan secara mendalam.', category:'Budaya & Perubahan' },
+  { file:'Employer_Branding_EVP_Diagnostic.html', title:'Employer Branding & EVP Diagnostic', desc:'Diagnosis kekuatan Employee Value Proposition & merek perusahaan sebagai pemberi kerja.', category:'Budaya & Perubahan' },
+  { file:'MnA_People_Due_Diligence.html', title:'M&A People Due Diligence', desc:'Susun due diligence aspek SDM dalam proses merger & akuisisi.', category:'Budaya & Perubahan' }
+];
+
+/*
+ * ============================================================
+ * PLAYBOOK STAGES — alur rekomendasi 27 tools dalam 6 tahap
+ * ============================================================
+ * Sumber tunggal untuk urutan pemakaian yang disarankan, dipakai
+ * bersama oleh dashboard.html (ringkasan) dan playbook.html
+ * (progress tracking penuh per tool). "tools" berisi nama file
+ * yang harus persis sama dengan "file" di window.HR_TOOLS di atas
+ * (dipakai untuk lookup title/desc).
+ * ============================================================
+ */
+window.PLAYBOOK_STAGES = [
+  {
+    num: 1,
+    title: 'Fondasi Arsitektur Jabatan',
+    why: 'Mulai di sini kalau organisasi belum (atau sedang merapikan) kamus kompetensi, deskripsi jabatan, dan grading. Kamus kompetensi yang Anda susun bisa diekspor dan dipakai langsung di beberapa tool pada tahap berikutnya.',
+    tools: ['Kamus_Kompetensi_Builder_Library.html', '02_Job_Description_Generator.html', '03_Job_Evaluation_Studio.html', 'Balanced_Scorecard_Simulator_KPI_Library.html']
+  },
+  {
+    num: 2,
+    title: 'Strategi & Perencanaan Tenaga Kerja',
+    why: 'Kalau fondasi jabatan sudah ada (atau sudah diselesaikan di Tahap 1), lanjutkan ke perencanaan strategis: model bisnis, metrik HR, proyeksi headcount, dan anggaran.',
+    tools: ['01_BMC_Studio.html', 'HR_Strategic_Metrics_Studio.html', 'Workforce_Scenario_Simulator.html', 'HR_Operating_Budget_Cockpit.html']
+  },
+  {
+    num: 3,
+    title: 'Rekrutmen Aktif',
+    why: 'Sedang buka lowongan atau menyaring kandidat? Dua tool ini bisa memakai kamus kompetensi dari Tahap 1 supaya penilaiannya konsisten dengan standar organisasi Anda, bukan asumsi umum AI.',
+    tools: ['04_Job_Description_Analysis_Studio.html', '05_CV_JD_Matching_Studio.html']
+  },
+  {
+    num: 4,
+    title: 'Kelola Talenta & Kinerja Berjalan',
+    why: 'Untuk karyawan yang sudah bergabung: pantau onboarding, kalibrasi penilaian kinerja, petakan suksesi, deteksi risiko resign, kelola mobilitas internal, dan hitung payroll/pesangon.',
+    tools: ['06_Onboarding_Experience_Tracker.html', 'Performance_Calibration_Facilitator.html', '08_Talent_Succession_9Box_Simulator.html', 'Retention_Risk_Predictor.html', 'Skills_Inventory_Talent_Marketplace.html', 'Payroll_Pesangon_Simulator.html']
+  },
+  {
+    num: 5,
+    title: 'Operasional, Kompensasi & Kepatuhan',
+    why: 'Setelah struktur & talenta berjalan, rapikan sisi operasional: beban kerja, SOP, kesetaraan kompensasi, dan dokumen hukum ketenagakerjaan (PKWT/PKWTT, Peraturan Perusahaan/PKB).',
+    tools: ['09_Workload_Analysis_Studio.html', '10_SOP_Generator_Studio.html', 'Compensation_Equity_Benchmarking_Analyzer.html', 'Compliance_Tracker_Ketenagakerjaan.html', 'PKWT_PKWTT_Studio.html', 'PP_PKB_Studio.html']
+  },
+  {
+    num: 6,
+    title: 'Budaya, Perubahan & Isu Khusus',
+    why: 'Dipakai sesuai kebutuhan situasional, tidak perlu urutan ketat: survei keterlibatan karyawan, diagnostik employer branding, pemetaan jaringan organisasi, kesiapan AI, atau due diligence SDM untuk merger/akuisisi.',
+    tools: ['Employee_Engagement_Survey_Analyzer.html', 'Employer_Branding_EVP_Diagnostic.html', '07_ONA_Organizational_Network_Analysis.html', 'AI_Readiness_Reskilling_Studio.html', 'MnA_People_Due_Diligence.html']
+  }
+];

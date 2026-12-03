@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<!-- saved from url=(0055)https://www.uwongke.com/Payroll_Pesangon_Simulator.html -->
+<html lang="id"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payroll &amp; Pesangon Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="./Payroll &amp; Pesangon Simulator_files/css2" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16233B; --ink-soft:#4A5670; --paper:#F6F3EC; --panel:#FFFFFF;
+    --brass:#A47C3B; --brass-deep:#7C5E2A; --brass-pale:#F1E6CF;
+    --line:#DCD5C5; --green:#3F6C4B; --green-pale:#E7EFE8;
+    --red:#8C3B2E; --red-pale:#F6E9E6; --blue:#2E5A8C; --blue-pale:#E6EEF6;
+    --shadow-sm:0 1px 2px rgba(22,35,59,.06), 0 4px 12px rgba(22,35,59,.05);
+    --shadow-md:0 4px 10px rgba(22,35,59,.08), 0 16px 40px rgba(22,35,59,.10);
+    --radius:10px;
+    --font-display:'Fraunces', serif; --font-body:'IBM Plex Sans', system-ui, sans-serif; --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{ background:var(--paper); color:var(--ink); font-family:var(--font-body); line-height:1.5; -webkit-font-smoothing:antialiased; }
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+
+  header.top{
+    background:var(--ink); color:var(--paper); padding:16px 26px;
+    display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;
+    position:sticky; top:0; z-index:30; box-shadow:var(--shadow-md);
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .seal{ width:38px;height:38px;border-radius:50%; border:2px solid var(--brass); display:flex;align-items:center;justify-content:center; font-family:var(--font-display); font-weight:600; font-size:10px; color:var(--brass); flex:none; text-align:center; line-height:1.05; }
+  .brand-text h1{ font-family:var(--font-display); font-size:19px; font-weight:600; margin:0; }
+  .brand-text p{ margin:2px 0 0; font-size:11.5px; color:#B9C2D4; font-family:var(--font-mono); letter-spacing:.3px; }
+  .reg-config{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:13px; }
+  .reg-pill{ display:flex; flex-direction:column; background:#1F2E4A; border:1px solid #34456A; color:var(--paper); border-radius:7px; padding:7px 12px; }
+  .reg-pill label{color:#B9C2D4; font-family:var(--font-mono); font-size:10px; letter-spacing:.4px; text-transform:uppercase; display:block; margin-bottom:2px;}
+  .reg-pill span{ font-family:var(--font-mono); font-size:12.5px; }
+  .reg-pill .ok{ color:#8FD19E; }
+  .btn-info{ background:transparent; border:1px solid #34456A; color:var(--paper); border-radius:7px; padding:8px 12px; font-family:var(--font-mono); font-size:11.5px; cursor:pointer; }
+  .btn-info:hover{ border-color:var(--brass); color:var(--brass); }
+
+  main{ max-width:1300px; margin:0 auto; padding:26px; display:flex; flex-direction:column; gap:24px; }
+  .panel{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:24px; }
+  .panel h2{ font-family:var(--font-display); font-size:19px; font-weight:600; margin:0 0 6px; display:flex; align-items:center; gap:10px; }
+  .panel .step-num{ font-family:var(--font-mono); font-size:11px; color:#fff; background:var(--ink); border-radius:5px; padding:2px 8px; }
+  .panel .sub{ font-size:13px; color:var(--ink-soft); margin:0 0 18px; }
+
+  .law-banner{ display:flex; gap:14px; align-items:flex-start; background:var(--brass-pale); border:1px solid var(--brass); border-radius:8px; padding:14px 18px; margin-bottom:20px; }
+  .law-banner .ibicon{ font-family:var(--font-mono); font-size:10px; font-weight:700; background:var(--brass); color:#fff; padding:4px 8px; border-radius:4px; flex:none; }
+  .law-banner p{ font-size:12.5px; color:var(--brass-deep); margin:0; line-height:1.55; }
+
+  /* ---- Tabs ---- */
+  .tabbar{ display:flex; gap:10px; margin-bottom:4px; }
+  .tabbtn{ font-family:var(--font-display); font-weight:600; font-size:15px; background:#FCFBF8; border:2px solid var(--line); border-bottom:none; border-radius:10px 10px 0 0; padding:12px 22px; cursor:pointer; color:var(--ink-soft); }
+  .tabbtn.active{ background:var(--panel); color:var(--ink); border-color:var(--brass); }
+  .tabpage{ display:none; }
+  .tabpage.active{ display:block; }
+
+  .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:900px){ .form-grid{ grid-template-columns:1fr; } }
+  .field-group label{ display:block; font-size:12px; font-weight:600; color:var(--ink-soft); margin-bottom:5px; }
+  .field-group .req{ color:var(--brass-deep); }
+  .field-group input, .field-group select, .field-group textarea{ width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:7px; font-family:var(--font-body); font-size:13.5px; background:#FCFBF8; }
+  .field-group input:focus, .field-group select:focus, .field-group textarea:focus{ border-color:var(--brass); background:#fff; outline:none; }
+  .field-group .hint{ font-size:11.5px; color:var(--ink-soft); margin-top:5px; line-height:1.5; }
+  .field-group .hint.warn{ color:var(--brass-deep); }
+  .field-full{ grid-column:1/-1; }
+
+  .btn{ font-family:var(--font-body); font-weight:600; font-size:14px; border:none; border-radius:8px; padding:12px 20px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:transform .12s, box-shadow .12s, background .15s; }
+  .btn:active{ transform:translateY(1px); }
+  .btn-primary{ background:var(--brass); color:#fff; box-shadow:var(--shadow-sm); }
+  .btn-primary:hover{ background:var(--brass-deep); }
+  .btn-ghost{ background:transparent; color:var(--ink-soft); border:1px solid var(--line); font-weight:500; font-size:12.5px; padding:9px 14px; }
+  .btn-ghost:hover{ border-color:var(--brass); color:var(--brass-deep); }
+  .btn-dark{ background:var(--ink); color:#fff; }
+  .btn-dark:hover{ background:#243350; }
+  .btn-sm{ font-size:11.5px; padding:7px 12px; }
+  .btn-row{ display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+
+  .status-msg{ margin-top:14px; font-size:12.5px; padding:10px 12px; border-radius:7px; display:none; line-height:1.5; }
+  .status-msg.show{ display:block; }
+  .status-msg.info{ background:var(--brass-pale); color:var(--brass-deep); }
+  .status-msg.error{ background:var(--red-pale); color:var(--red); }
+  .status-msg.success{ background:var(--green-pale); color:var(--green); }
+
+  /* ---- Tunjangan dynamic rows ---- */
+  .tunj-row{ display:flex; gap:8px; margin-bottom:8px; align-items:center; }
+  .tunj-row input{ flex:1; }
+  .tunj-row input.tunj-amt{ max-width:180px; }
+  .tunj-del{ color:var(--red); cursor:pointer; font-size:18px; flex:none; padding:0 6px; background:none; border:none; }
+  .tunj-del:hover{ font-weight:700; }
+  .btn-add{ font-family:var(--font-mono); font-size:11px; color:var(--brass-deep); background:var(--brass-pale); border:1px solid var(--brass); border-radius:6px; padding:6px 10px; cursor:pointer; margin-top:2px; }
+  .btn-add:hover{ background:var(--brass); color:#fff; }
+
+  /* ---- Results ---- */
+  .result-block{ margin-top:22px; }
+  .result-block h3{ font-family:var(--font-display); font-size:16px; font-weight:600; margin:0 0 4px; color:var(--ink); border-bottom:1.5px solid var(--ink); padding-bottom:6px; }
+  .result-block .rb-note{ font-size:11.5px; color:var(--ink-soft); margin:6px 0 10px; line-height:1.55; }
+  table.dc-table{ width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:6px; }
+  table.dc-table th{ background:var(--ink); color:#fff; text-align:left; padding:8px 10px; font-size:11px; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.3px; }
+  table.dc-table td{ border:1px solid var(--line); padding:7px 10px; }
+  table.dc-table td.num{ text-align:right; font-family:var(--font-mono); }
+  table.dc-table tr.total td{ font-weight:700; background:#F7F5F0; }
+  table.dc-table tr.grand td{ font-weight:700; background:var(--brass-pale); color:var(--brass-deep); }
+  table.dc-table tr.thp td{ font-weight:700; background:var(--green-pale); color:var(--green); }
+
+  .narr-box{ background:var(--blue-pale); border:1px solid var(--blue); border-radius:8px; padding:12px 16px; font-size:12.5px; color:var(--ink); margin:10px 0; line-height:1.6; }
+  .narr-box strong{ color:var(--blue); }
+  .zakat-box{ background:var(--green-pale); border:1px solid var(--green); border-radius:8px; padding:12px 16px; font-size:12.5px; color:var(--ink); margin:10px 0; line-height:1.6; }
+  .zakat-box strong{ color:var(--green); }
+
+  /* ---- PHK reason picker ---- */
+  .phk-picker{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 16px; border:1.5px dashed var(--brass); border-radius:8px; background:#FCFBF8; }
+  .phk-picker .chosen{ flex:1; font-size:13px; }
+  .phk-picker .chosen .lbl{ font-weight:700; color:var(--ink); }
+  .phk-picker .chosen .cite{ display:block; font-family:var(--font-mono); font-size:11px; color:var(--ink-soft); margin-top:2px; }
+  .phk-picker .chosen .empty{ color:var(--ink-soft); font-style:italic; }
+
+  .modal-backdrop{ display:none; position:fixed; inset:0; background:rgba(22,35,59,.55); z-index:100; align-items:flex-start; justify-content:center; padding:40px 16px; overflow-y:auto; }
+  .modal-backdrop.show{ display:flex; }
+  .modal-box{ background:#fff; border-radius:12px; max-width:760px; width:100%; box-shadow:var(--shadow-md); max-height:85vh; display:flex; flex-direction:column; }
+  .modal-head{ padding:18px 22px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
+  .modal-head h3{ font-family:var(--font-display); font-size:17px; margin:0; }
+  .modal-close{ background:none; border:none; font-size:20px; cursor:pointer; color:var(--ink-soft); }
+  .modal-body{ padding:16px 22px; overflow-y:auto; }
+  .modal-foot{ padding:14px 22px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px; }
+  .phk-group-title{ font-family:var(--font-mono); font-size:10.5px; color:var(--brass-deep); text-transform:uppercase; letter-spacing:.4px; margin:16px 0 8px; }
+  .phk-group-title:first-child{ margin-top:0; }
+  .phk-option{ border:1.5px solid var(--line); border-radius:8px; padding:11px 14px; margin-bottom:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .phk-option:hover{ border-color:var(--brass); background:var(--brass-pale); }
+  .phk-option.active{ border-color:var(--brass); background:var(--brass-pale); }
+  .phk-option .po-label{ font-size:13px; font-weight:600; }
+  .phk-option .po-cite{ font-family:var(--font-mono); font-size:10.5px; color:var(--ink-soft); display:block; margin-top:3px; font-weight:400; }
+  .phk-option .po-mult{ font-family:var(--font-mono); font-size:11px; color:var(--brass-deep); background:#fff; border:1px solid var(--brass); border-radius:5px; padding:3px 8px; flex:none; white-space:nowrap; }
+
+  .toggle-row{ display:flex; align-items:flex-start; gap:8px; font-size:12.5px; margin-top:10px; }
+  .toggle-row input{ margin-top:3px; }
+  .toggle-row input[type="checkbox"]{ width:auto; flex:0 0 auto; }
+  .toggle-row label{ display:inline; margin:0; }
+
+  /* ---- Tab 3: Performance-to-Payout Bridge ---- */
+  .pf-row-head{ display:grid; grid-template-columns:2fr .7fr .8fr .8fr .9fr .8fr auto; gap:6px; font-size:10px; font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.3px; color:var(--ink-soft); margin-bottom:6px; padding:0 2px; }
+  .pf-row{ display:grid; grid-template-columns:2fr .7fr .8fr .8fr .9fr .8fr auto; gap:6px; margin-bottom:7px; align-items:center; }
+  .pf-row input, .pf-row select{ padding:7px 8px; font-size:12.5px; border:1px solid var(--line); border-radius:6px; width:100%; background:#FCFBF8; }
+  .pf-row input:focus, .pf-row select:focus{ border-color:var(--brass); background:#fff; outline:none; }
+
+  .okr-obj{ border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:14px; background:#FCFBF8; }
+  .okr-obj-head{ display:flex; gap:8px; margin-bottom:10px; align-items:center; }
+  .okr-obj-head input{ flex:1; font-weight:600; padding:8px 10px; border:1px solid var(--line); border-radius:6px; }
+  .okr-obj-head select{ padding:8px 10px; border:1px solid var(--line); border-radius:6px; }
+  .kr-row-head{ display:grid; grid-template-columns:2fr .8fr .8fr .8fr auto; gap:6px; font-size:10px; font-family:var(--font-mono); text-transform:uppercase; color:var(--ink-soft); margin-bottom:5px; }
+  .kr-row{ display:grid; grid-template-columns:2fr .8fr .8fr .8fr auto; gap:6px; margin-bottom:6px; align-items:center; }
+  .kr-row input{ padding:6px 8px; font-size:12px; border:1px solid var(--line); border-radius:6px; width:100%; }
+  .btn-add-sm{ font-family:var(--font-mono); font-size:10.5px; color:var(--brass-deep); background:var(--brass-pale); border:1px solid var(--brass); border-radius:6px; padding:5px 9px; cursor:pointer; margin-top:2px; }
+  .btn-add-sm:hover{ background:var(--brass); color:#fff; }
+
+  .formula-toggle{ display:flex; gap:10px; }
+  .mode-btn{ font-family:var(--font-body); font-weight:600; font-size:13px; background:#FCFBF8; border:1.5px solid var(--line); border-radius:8px; padding:10px 18px; cursor:pointer; color:var(--ink-soft); }
+  .mode-btn.active{ border-color:var(--brass); background:var(--brass-pale); color:var(--ink); }
+
+  .band-row{ display:grid; grid-template-columns:1fr 1fr 1fr auto; gap:8px; margin-bottom:7px; align-items:center; }
+  .band-row input{ padding:7px 8px; font-size:12.5px; border:1px solid var(--line); border-radius:6px; width:100%; }
+
+  footer.appfoot{ text-align:center; font-size:11.5px; color:var(--ink-soft); padding:10px 26px 16px; font-family:var(--font-mono); max-width:1000px; margin:0 auto; }
+  .footer-credit{ display:flex; align-items:center; justify-content:center; gap:14px; padding:16px 26px 40px; flex-wrap:wrap; font-family:var(--font-body); }
+  .footer-credit .copy{ font-size:12px; color:var(--ink-soft); }
+  .li-link{ display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:var(--ink); font-size:13px; font-weight:700; padding:7px 14px; border:1px solid var(--line); border-radius:20px; transition:border-color .15s, background .15s; }
+  .li-link:hover{ border-color:#0A66C2; background:#F2F7FC; }
+  .li-link svg{ width:20px; height:20px; flex:none; border-radius:4px; }
+
+  #printArea{ display:none; }
+  @media print{
+    body > *:not(#printArea){ display:none !important; }
+    #printArea{ display:block; }
+    #printArea .doc-sheet{ box-shadow:none; border:none; max-width:100%; padding:0; }
+  }
+  .doc-sheet{ background:#fff; margin:0 auto; max-width:840px; padding:40px 44px 50px; }
+  .doc-cover-title{ text-align:center; border-bottom:3px double var(--ink); padding-bottom:14px; margin-bottom:18px; }
+  .doc-cover-title .doclabel{ font-family:var(--font-mono); font-size:11px; letter-spacing:1px; color:var(--brass-deep); text-transform:uppercase; }
+  .doc-cover-title h1{ font-family:var(--font-display); font-size:22px; font-weight:600; margin:6px 0; color:var(--ink); }
+  .doc-cover-title .docsub{ font-size:12px; color:var(--ink-soft); }
+</style>
+<script src="./Payroll &amp; Pesangon Simulator_files/html-sanitizer.js.download"></script><script src="./Payroll &amp; Pesangon Simulator_files/config.js.download"></script><style>
+    .uwk-float{ position:fixed; bottom:18px; right:18px; z-index:99999; display:flex; flex-direction:column; gap:8px; align-items:flex-end; font-family:'IBM Plex Sans', system-ui, sans-serif; }
+    .uwk-float a, .uwk-float button{ font-family:inherit; font-size:12.5px; font-weight:600; border:none; border-radius:20px; padding:10px 16px; cursor:pointer; text-decoration:none; box-shadow:0 4px 14px rgba(22,35,59,.22); display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+    .uwk-float .uwk-back{ background:#16233B; color:#F6F3EC; }
+    .uwk-float .uwk-back:hover{ background:#243350; }
+    .uwk-float .uwk-apresiasi{ background:#A47C3B; color:#fff; }
+    .uwk-float .uwk-apresiasi:hover{ background:#7C5E2A; }
+    .uwk-float .uwk-apikey-help{ background:#fff; color:#16233B; border:1px solid #DCD5C5 !important; }
+    .uwk-float .uwk-apikey-help:hover{ border-color:#A47C3B !important; color:#7C5E2A; }
+    .uwk-float .uwk-konsultasi{ background:#2E5A8C; color:#fff; }
+    .uwk-float .uwk-konsultasi:hover{ background:#1F3E63; }
+    .uwk-modal-backdrop{ display:none; position:fixed; inset:0; background:rgba(22,35,59,.55); z-index:100000; align-items:center; justify-content:center; padding:20px; }
+    .uwk-modal-backdrop.show{ display:flex; }
+    .uwk-modal-box{ background:#fff; border-radius:12px; max-width:400px; width:100%; box-shadow:0 20px 60px rgba(22,35,59,.3); padding:26px; text-align:center; font-family:'IBM Plex Sans', system-ui, sans-serif; color:#16233B; }
+    .uwk-modal-box h3{ font-family:'Fraunces', serif; font-size:18px; margin:0 0 10px; font-weight:600; }
+    .uwk-modal-box p{ font-size:12.5px; color:#4A5670; line-height:1.6; margin:0 0 16px; }
+    .uwk-modal-box #uwkApresiasiNote{ text-align:left; }
+    .uwk-modal-box #uwkApresiasiNote p{ margin:0 0 10px; }
+    .uwk-modal-box #uwkApresiasiNote p:last-child{ margin-bottom:0; }
+    .uwk-modal-box #uwkApresiasiNote strong{ color:#7C5E2A; }
+    .uwk-modal-box #uwkApresiasiNote em{ color:#4A5670; }
+    .uwk-modal-box #uwkApresiasiNote a{ color:#7C5E2A; text-decoration:underline; }
+    .uwk-modal-box #uwkApresiasiNote ul, .uwk-modal-box #uwkApresiasiNote ol{ margin:0 0 12px; padding-left:20px; text-align:left; }
+    .uwk-modal-box #uwkApresiasiNote blockquote{ margin:0 0 12px; padding:2px 0 2px 12px; border-left:3px solid #A47C3B; font-style:italic; text-align:left; }
+    .uwk-apr-links{ display:flex; flex-direction:column; gap:10px; }
+    .uwk-apr-links a, .uwk-apr-links img{ display:block; }
+    .uwk-apr-btn{ background:#F1E6CF; border:1px solid #A47C3B; color:#7C5E2A; border-radius:8px; padding:10px; font-weight:600; font-size:13px; text-decoration:none; }
+    .uwk-apr-btn:hover{ background:#A47C3B; color:#fff; }
+    .uwk-modal-close{ margin-top:14px; background:none; border:none; color:#4A5670; font-size:12px; cursor:pointer; text-decoration:underline; padding:0; }
+    @media (max-width:480px){ .uwk-float{ bottom:12px; right:12px; } .uwk-float a, .uwk-float button{ padding:9px 13px; font-size:11.5px; } }
+    .uwk-modal-box .uwk-konsultasi-email{ display:flex; align-items:center; gap:8px; background:#F6F3EC; border:1px solid #DCD5C5; border-radius:8px; padding:9px 12px; margin-bottom:14px; }
+    .uwk-modal-box .uwk-konsultasi-email span{ flex:1; text-align:left; font-size:12.5px; color:#16233B; font-family:'IBM Plex Mono', monospace; word-break:break-all; }
+    .uwk-modal-box .uwk-copy-btn{ background:#fff; border:1px solid #DCD5C5; color:#16233B; border-radius:6px; padding:6px 10px; font-size:11.5px; font-weight:600; cursor:pointer; flex:none; }
+    .uwk-modal-box .uwk-copy-btn:hover{ border-color:#A47C3B; color:#7C5E2A; }
+    .uwk-modal-box .uwk-mailto-btn{ display:block; background:#2E5A8C; color:#fff; border-radius:8px; padding:11px; font-weight:600; font-size:13.5px; text-decoration:none; }
+    .uwk-modal-box .uwk-mailto-btn:hover{ background:#1F3E63; }
+    .uwk-modal-box .uwk-byok-body{ text-align:left; }
+    .uwk-modal-box .uwk-byok-body p{ margin:0 0 10px; text-align:left; }
+    .uwk-modal-box .uwk-byok-actions{ display:flex; gap:10px; margin-top:6px; }
+    .uwk-modal-box .uwk-byok-actions a, .uwk-modal-box .uwk-byok-actions button{ flex:1; border-radius:8px; padding:10px; font-weight:600; font-size:13px; cursor:pointer; text-decoration:none; text-align:center; border:none; }
+    .uwk-modal-box .uwk-byok-primary{ background:#A47C3B; color:#fff; }
+    .uwk-modal-box .uwk-byok-primary:hover{ background:#7C5E2A; }
+    .uwk-modal-box .uwk-byok-secondary{ background:#F6F3EC; color:#16233B; border:1px solid #DCD5C5 !important; }
+    .uwk-modal-box .uwk-byok-secondary:hover{ border-color:#A47C3B !important; }
+    .uwk-mt-section{ margin-top:14px; padding-top:14px; border-top:1px dashed #DCD5C5; text-align:left; }
+    .uwk-mt-label{ font-size:12px; font-weight:600; color:#16233B; margin:0 0 8px; }
+    .uwk-mt-presets{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+    .uwk-mt-preset{ flex:1; min-width:70px; background:#F6F3EC; border:1px solid #DCD5C5; color:#16233B; border-radius:6px; padding:8px 6px; font-size:12px; font-weight:600; cursor:pointer; }
+    .uwk-mt-preset.active{ background:#A47C3B; border-color:#A47C3B; color:#fff; }
+    .uwk-mt-amount{ width:100%; box-sizing:border-box; padding:9px 10px; border:1px solid #DCD5C5; border-radius:6px; font-size:13px; margin-bottom:8px; font-family:inherit; }
+    .uwk-mt-amount:focus{ outline:none; border-color:#A47C3B; }
+    .uwk-mt-hint{ font-size:10.5px; color:#4A5670; margin:0 0 10px; }
+    .uwk-mt-pay{ width:100%; background:#2E5A8C; color:#fff; border:none; border-radius:8px; padding:11px; font-weight:600; font-size:13.5px; cursor:pointer; }
+    .uwk-mt-pay:hover{ background:#1F3E63; }
+    .uwk-mt-pay:disabled{ opacity:.6; cursor:not-allowed; }
+    .uwk-mt-status{ font-size:11.5px; margin-top:8px; text-align:center; min-height:14px; }
+    .uwk-mt-status.success{ color:#3F6C4B; }
+    .uwk-mt-status.pending{ color:#A47C3B; }
+    .uwk-mt-status.error{ color:#8C3B2E; }
+    .uwk-float .uwk-cloudsave{ background:#fff; color:#16233B; border:1px solid #DCD5C5 !important; }
+    .uwk-float .uwk-cloudsave:hover{ border-color:#A47C3B !important; color:#7C5E2A; }
+    .uwk-float .uwk-cloudsave:disabled{ opacity:.6; cursor:not-allowed; }
+    .uwk-cloud-status{ font-size:10.5px; color:#4A5670; background:#fff; border:1px solid #DCD5C5; border-radius:14px; padding:6px 12px; box-shadow:0 4px 14px rgba(22,35,59,.14); max-width:220px; text-align:right; align-self:flex-end; }
+    .uwk-cloud-status.error{ color:#8C3B2E; border-color:#8C3B2E; }
+    .uwk-cloud-status.success{ color:#3F6C4B; border-color:#3F6C4B; }
+  </style><script src="./Payroll &amp; Pesangon Simulator_files/supabase-js@2"></script><script src="./Payroll &amp; Pesangon Simulator_files/cloud-save.js.download"></script></head>
+<body>
+<script src="./Payroll &amp; Pesangon Simulator_files/numfmt.js.download"></script>
+
+<header class="top">
+  <div class="brand">
+    <div class="seal">PAY/PHK</div>
+    <div class="brand-text">
+      <h1>Payroll &amp; Pesangon Simulator</h1>
+      <p>BPJS · PPH21 TER · ZAKAT · UU CIPTA KERJA</p>
+    </div>
+  </div>
+  <div class="reg-config">
+    <div class="reg-pill">
+      <label>Mesin Hitung</label>
+      <span class="ok">100% JavaScript · Tanpa AI</span>
+    </div>
+    <div class="reg-pill">
+      <label>Basis Regulasi</label>
+      <span id="regUpdatedLabel">Juli 2026</span>
+    </div>
+    <button class="btn-info" id="btnShowRegRef">Lihat Rujukan Regulasi</button>
+  </div>
+</header>
+
+<main>
+
+  <div class="tabbar">
+    <button class="tabbtn active" id="tabBtn1" data-tab="tab1">1&nbsp;·&nbsp;Payroll Simulator</button>
+    <button class="tabbtn" id="tabBtn2" data-tab="tab2">2&nbsp;·&nbsp;Pesangon Simulator</button>
+    <button class="tabbtn" id="tabBtn3" data-tab="tab3">3&nbsp;·&nbsp;Performance-to-Payout</button>
+  </div>
+
+  <!-- ================= TAB 1: PAYROLL ================= -->
+  <section class="tabpage active" id="tab1">
+    <section class="panel">
+      <h2><span class="step-num">1</span> Data Gaji Karyawan</h2>
+      <p class="sub">Masukkan komponen gaji dan status pajak. Semua perhitungan BPJS, PPh 21, dan zakat berjalan otomatis begitu Anda mengklik "Hitung".</p>
+
+      <div class="law-banner">
+        <span class="ibicon">DASAR HUKUM</span>
+        <p>BPJS Ketenagakerjaan mengacu PP No. 44/2015 jo. PP No. 6/2025 (JKK/JKM), PP No. 45/2015 jo. perubahannya (JP, batas upah 2026), dan UU No. 40/2004 &amp; No. 24/2011 (JHT, SJSN/BPJS). BPJS Kesehatan mengacu Perpres No. 82/2018 jo. perubahannya (batas upah Rp12.000.000). PPh 21 mengacu PP No. 58/2023 jo. PMK No. 168/2023 (Tarif Efektif Rata-rata/TER) dan UU No. 7/2021 (UU HPP, tarif Pasal 17). Zakat penghasilan mengacu Fatwa MUI No. 3/2003 dan penetapan nisab BAZNAS RI 2026. Seluruh angka &amp; rumus tersimpan dalam satu blok konfigurasi (lihat "Lihat Rujukan Regulasi") sehingga bila aturan berubah, cukup diperbarui di satu tempat.</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group field-full">
+          <label>Metode Perhitungan Payroll <span class="req">*</span></label>
+          <div class="formula-toggle" id="payrollMethodToggle">
+            <button type="button" class="mode-btn active" data-method="gross" id="methodBtnGross">Gross</button>
+            <button type="button" class="mode-btn" data-method="nett" id="methodBtnNett">Nett</button>
+            <button type="button" class="mode-btn" data-method="grossup" id="methodBtnGrossUp">Gross-Up</button>
+          </div>
+          <div class="hint" id="payrollMethodHint">Metode <strong>Gross</strong>: BPJS (bagian karyawan) &amp; PPh 21 dipotong langsung dari gaji karyawan, sehingga Take Home Pay lebih kecil dari Gaji Bruto yang disepakati.</div>
+        </div>
+
+        <div class="field-group field-full" style="background:var(--blue-pale); border:1px solid var(--blue); border-radius:8px; padding:14px 16px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="dtpEnable" style="width:16px;height:16px;">
+            <span>Simulasikan Insentif PPh 21 DTP 2026 (opsional — PMK No. 105/2025)</span>
+          </label>
+          <div class="hint">Insentif pemerintah yang bersifat <strong>periodik</strong> (hanya berlaku Masa Pajak Januari–Desember 2026), berlaku untuk pemberi kerja di 5 sektor tertentu. Centang untuk melihat simulasi dampaknya terhadap Take Home Pay &amp; Biaya Perusahaan karyawan ini.</div>
+
+          <div id="dtpEligibilityBox" style="display:none; margin-top:12px; padding-top:12px; border-top:1px dashed var(--blue);">
+            <p style="font-size:12px; color:var(--ink-soft); margin:0 0 8px;">Centang seluruh syarat berikut <strong>hanya jika sudah Anda verifikasi</strong> (aplikasi ini tidak dapat memverifikasi KLU/NPWP/Coretax secara otomatis):</p>
+            <label style="display:flex; align-items:flex-start; gap:8px; font-size:12.5px; margin-bottom:8px; cursor:pointer;">
+              <input type="checkbox" id="dtpSector" style="width:15px;height:15px; margin-top:2px; flex:none;">
+              <span>Perusahaan bergerak di salah satu dari 5 sektor cakupan (alas kaki; tekstil &amp; pakaian jadi; furnitur; kulit &amp; barang dari kulit; pariwisata), <strong>dan</strong> kode KLU perusahaan sudah saya cocokkan dengan Lampiran A PMK No. 105/2025.</span>
+            </label>
+            <label style="display:flex; align-items:flex-start; gap:8px; font-size:12.5px; margin-bottom:8px; cursor:pointer;">
+              <input type="checkbox" id="dtpNpwp" style="width:15px;height:15px; margin-top:2px; flex:none;">
+              <span>NPWP/NIK karyawan ini sudah terintegrasi dengan sistem Coretax DJP.</span>
+            </label>
+            <label style="display:flex; align-items:flex-start; gap:8px; font-size:12.5px; margin-bottom:4px; cursor:pointer;">
+              <input type="checkbox" id="dtpNoOther" style="width:15px;height:15px; margin-top:2px; flex:none;">
+              <span>Karyawan ini tidak sedang menerima insentif PPh 21 DTP lain untuk periode yang sama.</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Gaji Pokok / Bulan (Rp) <span class="req">*</span></label>
+          <input type="text" inputmode="numeric" class="fmt-num" id="gajiPokok" placeholder="cth. 8.000.000">
+        </div>
+        <div class="field-group">
+          <label>Status Pajak (PTKP) <span class="req">*</span></label>
+          <select id="statusPajak">
+            <option value="">-- pilih status --</option>
+            <option value="TK0">TK/0 — Tidak Kawin, 0 tanggungan</option>
+            <option value="TK1">TK/1 — Tidak Kawin, 1 tanggungan</option>
+            <option value="TK2">TK/2 — Tidak Kawin, 2 tanggungan</option>
+            <option value="TK3">TK/3 — Tidak Kawin, 3 tanggungan</option>
+            <option value="K0">K/0 — Kawin, 0 tanggungan</option>
+            <option value="K1">K/1 — Kawin, 1 tanggungan</option>
+            <option value="K2">K/2 — Kawin, 2 tanggungan</option>
+            <option value="K3">K/3 — Kawin, 3 tanggungan</option>
+          </select>
+          <div class="hint" id="ptkpHint">Tanggungan maksimal yang diakui adalah 3 orang (anggota keluarga sedarah/semenda dalam garis keturunan lurus, termasuk anak angkat, yang menjadi tanggungan sepenuhnya).</div>
+        </div>
+        <div class="field-group">
+          <label>Kelas Risiko JKK (Jaminan Kecelakaan Kerja) <span class="req">*</span></label>
+          <select id="jkkRisk"><option value="0.0024">Sangat Rendah — 0,24%</option><option value="0.0054">Rendah — 0,54%</option><option value="0.0089" selected="">Sedang — 0,89%</option><option value="0.0127">Tinggi — 1,27%</option><option value="0.0174">Sangat Tinggi — 1,74%</option></select>
+          <div class="hint">Ditentukan berdasarkan kelompok jenis usaha, sesuai Lampiran PP No. 44/2015. Iuran ditanggung 100% perusahaan.</div>
+        </div>
+        <div class="field-group">
+          <label>Ikut Program Jaminan Pensiun (JP)?</label>
+          <select id="includeJP">
+            <option value="1">Ya, ikut JP</option>
+            <option value="0">Tidak ikut JP</option>
+          </select>
+          <div class="hint">JP wajib bagi pemberi kerja skala menengah/besar; sebagian usaha mikro/kecil dikecualikan sesuai UU SJSN.</div>
+        </div>
+
+        <div class="field-group field-full">
+          <label>Tunjangan Tetap (dibayar rutin setiap bulan, jumlah tetap)</label>
+          <div id="tunjTetapList"><div class="tunj-row">
+      <input type="text" class="tunj-label" placeholder="Nama tunjangan (cth. Tunjangan Jabatan)">
+      <input type="text" inputmode="numeric" class="tunj-amt fmt-num" placeholder="Rp">
+      <button type="button" class="tunj-del" title="Hapus">×</button></div></div>
+          <button type="button" class="btn-add" id="btnAddTunjTetap">+ Tambah Tunjangan Tetap</button>
+          <div class="hint">Cth: tunjangan jabatan, tunjangan transport tetap, tunjangan makan tetap. Termasuk komponen upah sesuai PP No. 36/2021, dipakai sebagai basis pesangon di Tab 2.</div>
+        </div>
+        <div class="field-group field-full">
+          <label>Tunjangan Tidak Tetap (besarannya berubah-ubah / tidak rutin)</label>
+          <div id="tunjTidakTetapList"><div class="tunj-row">
+      <input type="text" class="tunj-label" placeholder="Nama tunjangan (cth. Tunjangan Kehadiran)">
+      <input type="text" inputmode="numeric" class="tunj-amt fmt-num" placeholder="Rp">
+      <button type="button" class="tunj-del" title="Hapus">×</button></div></div>
+          <button type="button" class="btn-add" id="btnAddTunjTidakTetap">+ Tambah Tunjangan Tidak Tetap</button>
+          <div class="hint">Cth: tunjangan kehadiran, insentif produksi bulan berjalan. Dikenakan BPJS &amp; PPh 21 bulan berjalan, namun <strong>tidak</strong> dipakai sebagai basis pesangon.</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnHitungPayroll">Hitung Gaji &amp; Potongan</button>
+        <button class="btn btn-ghost" id="btnResetPayroll">Bersihkan</button>
+      </div>
+      <div class="status-msg" id="payrollStatus"></div>
+    </section>
+
+    <section class="panel" id="payrollResultsPanel" style="display:none;">
+      <div class="btn-row" style="margin:0 0 6px; justify-content:space-between;">
+        <h2 style="margin:0;"><span class="step-num">2</span> Hasil Perhitungan</h2>
+        <div class="btn-row" style="margin:0;">
+          <button class="btn btn-dark btn-sm" id="btnExportPayrollXlsx">Unduh Excel (.xlsx)</button>
+          <button class="btn btn-dark btn-sm" id="btnExportPayrollPdf">Unduh PDF</button>
+        </div>
+      </div>
+      <div id="payrollResults"></div>
+      <div class="btn-row" style="margin-top:16px; padding:16px 0; border-top:1px solid var(--line); justify-content:center;">
+        <button class="btn btn-dark btn-sm" id="btnExportPayrollXlsxBottom">Unduh Excel (.xlsx)</button>
+        <button class="btn btn-dark btn-sm" id="btnExportPayrollPdfBottom">Unduh PDF</button>
+      </div>
+      <script>
+        document.getElementById('btnExportPayrollXlsxBottom').addEventListener('click', () => document.getElementById('btnExportPayrollXlsx').click());
+        document.getElementById('btnExportPayrollPdfBottom').addEventListener('click', () => document.getElementById('btnExportPayrollPdf').click());
+      </script>
+    </section>
+  </section>
+
+  <!-- ================= TAB 2: PESANGON ================= -->
+  <section class="tabpage" id="tab2">
+    <section class="panel">
+      <h2><span class="step-num">1</span> Data Pemutusan Hubungan Kerja</h2>
+      <p class="sub">Upah sebagai basis pesangon diambil otomatis dari Gaji Pokok + total Tunjangan Tetap pada Tab 1 (Tunjangan Tidak Tetap tidak dihitung, sesuai Pasal 157 UU Ketenagakerjaan &amp; SE Menaker No. 07/2015).</p>
+
+      <div class="law-banner">
+        <span class="ibicon">DASAR HUKUM</span>
+        <p>Perhitungan mengacu UU No. 13/2003 tentang Ketenagakerjaan sebagaimana diubah UU No. 6/2023 (Cipta Kerja) Pasal 81 angka 44 (Pasal 154A) &amp; angka 47 (Pasal 156), serta PP No. 35/2021 tentang PKWT, Alih Daya, Waktu Kerja &amp; PHK (Pasal 40–58 &amp; Lampiran). Pajak pesangon final mengacu PP No. 68/2009. <strong>Ini adalah simulasi</strong> — nilai final tetap harus diverifikasi lewat Perjanjian Kerja/Peraturan Perusahaan/PKB dan proses hubungan industrial yang berlaku (Bipartit/Disnaker/PHI bila terjadi perselisihan).</p>
+      </div>
+
+      <div class="form-grid">
+        <div class="field-group field-full">
+          <label>Upah Basis Pesangon (Gaji Pokok + Tunjangan Tetap, dari Tab 1)</label>
+          <input type="text" id="upahBasisDisplay" readonly="" style="font-family:var(--font-mono); font-weight:700; background:#F7F5F0;">
+          <div class="hint" id="upahBasisHint">Isi dan hitung dahulu data di Tab 1 agar nilai ini terisi otomatis.</div>
+        </div>
+        <div class="field-group field-full">
+          <label>Alasan Pemutusan Hubungan Kerja (PHK) <span class="req">*</span></label>
+          <div class="phk-picker">
+            <div class="chosen" id="phkChosenDisplay"><span class="empty">Belum dipilih — klik tombol untuk memilih alasan PHK</span></div>
+            <button type="button" class="btn btn-dark btn-sm" id="btnOpenPhkModal">Pilih Alasan PHK</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Tanggal Mulai Bekerja <span class="req">*</span></label>
+          <input type="date" id="tglMulai">
+        </div>
+        <div class="field-group">
+          <label>Tanggal Berakhir Bekerja <span class="req">*</span></label>
+          <input type="date" id="tglBerakhir">
+        </div>
+        <div class="field-group">
+          <label>Sisa Cuti Tahunan Belum Dipakai/Gugur (hari)</label>
+          <input type="text" inputmode="numeric" class="fmt-num" id="sisaCuti" value="0">
+          <div class="hint">1 bulan upah diasumsikan setara 25 hari kerja (konvensi umum praktik payroll) untuk konversi cuti → rupiah.</div>
+        </div>
+        <div class="field-group">
+          <label>Biaya Penggantian Ongkos Pulang (opsional, Rp)</label>
+          <input type="text" inputmode="numeric" class="fmt-num" id="biayaPulang" value="0">
+          <div class="hint">Sesuai Pasal 156 ayat (4) huruf b — biaya pulang pekerja &amp; keluarga ke tempat awal diterima bekerja, bila berlaku.</div>
+        </div>
+        <div class="field-group field-full">
+          <div class="toggle-row">
+            <input type="checkbox" id="includeHousing15">
+            <label for="includeHousing15" style="margin:0; font-weight:400; color:var(--ink);">Sertakan penggantian perumahan &amp; pengobatan/perawatan 15% dari (Uang Pesangon + UPMK) — ketentuan ini berasal dari Pasal 156 ayat (4) UU No. 13/2003 <em>sebelum</em> diubah UU Cipta Kerja. Pasca UU Cipta Kerja/PP 35/2021, komponen ini <strong>tidak lagi wajib secara umum</strong> kecuali diperjanjikan dalam Perjanjian Kerja/PP/PKB perusahaan. Centang hanya jika perusahaan Anda masih menerapkannya.</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnHitungPesangon">Hitung Pesangon</button>
+        <button class="btn btn-ghost" id="btnResetPesangon">Bersihkan</button>
+      </div>
+      <div class="status-msg" id="pesangonStatus"></div>
+    </section>
+
+    <section class="panel" id="pesangonResultsPanel" style="display:none;">
+      <div class="btn-row" style="margin:0 0 6px; justify-content:space-between;">
+        <h2 style="margin:0;"><span class="step-num">2</span> Hasil Perhitungan Pesangon</h2>
+        <div class="btn-row" style="margin:0;">
+          <button class="btn btn-dark btn-sm" id="btnExportPesangonXlsx">Unduh Excel (.xlsx)</button>
+          <button class="btn btn-dark btn-sm" id="btnExportPesangonPdf">Unduh PDF</button>
+        </div>
+      </div>
+      <div id="pesangonResults"></div>
+      <div class="btn-row" style="margin-top:16px; padding:16px 0; border-top:1px solid var(--line); justify-content:center;">
+        <button class="btn btn-dark btn-sm" id="btnExportPesangonXlsxBottom">Unduh Excel (.xlsx)</button>
+        <button class="btn btn-dark btn-sm" id="btnExportPesangonPdfBottom">Unduh PDF</button>
+      </div>
+      <script>
+        document.getElementById('btnExportPesangonXlsxBottom').addEventListener('click', () => document.getElementById('btnExportPesangonXlsx').click());
+        document.getElementById('btnExportPesangonPdfBottom').addEventListener('click', () => document.getElementById('btnExportPesangonPdf').click());
+      </script>
+    </section>
+  </section>
+
+  <!-- ================= TAB 3: PERFORMANCE-TO-PAYOUT BRIDGE ================= -->
+  <section class="tabpage" id="tab3">
+    <section class="panel">
+      <h2><span class="step-num">1</span> KPI (Menentukan Payout)</h2>
+      <p class="sub">Skor KPI tertimbang inilah yang dipakai untuk menghitung bonus/insentif. Total bobot sebaiknya 100% (bila tidak, akan dinormalisasi otomatis).</p>
+
+      <div class="law-banner">
+        <span class="ibicon">PRINSIP</span>
+        <p>KPI adalah metrik operasional yang lazim dikaitkan langsung dengan kompensasi (bonus/insentif). OKR (Objectives &amp; Key Results) di bagian bawah sengaja <strong>dipisahkan dan tidak memengaruhi payout</strong> — sesuai prinsip asli OKR ala Google/John Doerr ("Measure What Matters"): OKR dirancang untuk mendorong target ambisius (stretch goals) tanpa rasa takut rugi secara finansial bila meleset. Mencampur keduanya cenderung membuat orang memasang target OKR yang aman/rendah demi keamanan bonus.</p>
+      </div>
+
+      <div class="pf-row-head"><div>Nama KPI</div><div>Bobot (%)</div><div>Target</div><div>Aktual</div><div>Arah</div><div>Satuan</div><div></div></div>
+      <div id="kpiList"><div class="pf-row">
+      <input type="text" class="kpi-name" placeholder="cth. On-Time Delivery">
+      <input type="text" inputmode="numeric" class="kpi-weight fmt-num" placeholder="%">
+      <input type="number" class="kpi-target" placeholder="Target" step="any">
+      <input type="number" class="kpi-actual" placeholder="Aktual" step="any">
+      <select class="kpi-dir"><option value="higher">Higher-better</option><option value="lower">Lower-better</option></select>
+      <input type="text" class="kpi-unit" placeholder="cth. %, Rp, hari">
+      <button type="button" class="tunj-del" title="Hapus">×</button></div><div class="pf-row">
+      <input type="text" class="kpi-name" placeholder="cth. On-Time Delivery">
+      <input type="text" inputmode="numeric" class="kpi-weight fmt-num" placeholder="%">
+      <input type="number" class="kpi-target" placeholder="Target" step="any">
+      <input type="number" class="kpi-actual" placeholder="Aktual" step="any">
+      <select class="kpi-dir"><option value="higher">Higher-better</option><option value="lower">Lower-better</option></select>
+      <input type="text" class="kpi-unit" placeholder="cth. %, Rp, hari">
+      <button type="button" class="tunj-del" title="Hapus">×</button></div></div>
+      <button type="button" class="btn-add" id="btnAddKpi">+ Tambah KPI</button>
+      <div class="hint" id="kpiWeightHint" style="margin-top:10px;">Total bobot: 0% — sebaiknya 100% (bobot dinormalisasi otomatis saat dihitung)</div>
+    </section>
+
+    <section class="panel">
+      <h2><span class="step-num">2</span> OKR (Informasional — Tidak Memengaruhi Payout)</h2>
+      <p class="sub">Diisi opsional untuk melihat capaian &amp; confidence score OKR secara terpisah dari perhitungan bonus.</p>
+      <div id="okrList"><div class="okr-obj">
+      <div class="okr-obj-head">
+        <input type="text" class="obj-name" placeholder="Objective: cth. Menjadi produk pilihan utama pelanggan enterprise">
+        <select class="obj-confidence">
+          <option value="0.9">Confidence Tinggi (Hijau)</option>
+          <option value="0.5" selected="">Confidence Sedang (Kuning)</option>
+          <option value="0.2">Confidence Rendah (Merah)</option>
+        </select>
+        <button type="button" class="tunj-del" title="Hapus Objective">×</button>
+      </div>
+      <div class="kr-row-head"><div>Key Result</div><div>Target</div><div>Aktual</div><div>Capaian</div><div></div></div>
+      <div class="krList"><div class="kr-row">
+        <input type="text" class="kr-name" placeholder="cth. Skor NPS naik ke 60">
+        <input type="number" class="kr-target" placeholder="Target" step="any">
+        <input type="number" class="kr-actual" placeholder="Aktual" step="any">
+        <span class="kr-achv" style="font-family:var(--font-mono); font-size:12px; text-align:right;">—</span>
+        <button type="button" class="tunj-del" title="Hapus">×</button></div></div>
+      <button type="button" class="btn-add-sm">+ Tambah Key Result</button></div></div>
+      <button type="button" class="btn-add" id="btnAddObjective">+ Tambah Objective</button>
+    </section>
+
+    <section class="panel">
+      <h2><span class="step-num">3</span> Formula Payout</h2>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label>Target Bonus</label>
+          <select id="targetBonusMode">
+            <option value="multiplier">× Upah (Gaji Pokok + Tunjangan Tetap dari Tab 1)</option>
+            <option value="nominal">Nominal Tetap (Rp)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label id="targetBonusValueLabel">Jumlah Bulan Upah</label>
+          <input type="number" id="targetBonusValue" min="0" step="0.1" value="1">
+        </div>
+        <div class="field-group field-full">
+          <div class="toggle-row">
+            <input type="checkbox" id="includeCompanyMultiplier">
+            <label for="includeCompanyMultiplier" style="margin:0; font-weight:400; color:var(--ink);">Sertakan pengali kinerja perusahaan (company performance multiplier)</label>
+          </div>
+        </div>
+        <div class="field-group" id="companyMultiplierField" style="display:none;">
+          <label>Capaian Kinerja Perusahaan (%)</label>
+          <input type="text" inputmode="numeric" class="fmt-num" id="companyAchievement" value="100">
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-top:14px;">
+        <div class="field-group field-full">
+          <label>Mode Formula</label>
+          <div class="formula-toggle">
+            <button type="button" class="mode-btn active" data-mode="linear" id="modeBtnLinear">Linear Berkelanjutan</button>
+            <button type="button" class="mode-btn" data-mode="band" id="modeBtnBand">Tabel Pita/Band</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="linearModeFields" class="form-grid">
+        <div class="field-group">
+          <label>Batas Bawah (Floor) — skor minimum untuk dapat bonus (%)</label>
+          <input type="text" inputmode="numeric" class="fmt-num" id="linearFloor" value="80">
+        </div>
+        <div class="field-group">
+          <label>Batas Atas (Cap) — multiplier maksimum (%)</label>
+          <input type="text" inputmode="numeric" class="fmt-num" id="linearCap" value="150">
+        </div>
+      </div>
+
+      <div id="bandModeFields" style="display:none;">
+        <div class="pf-row-head" style="grid-template-columns:1fr 1fr 1fr auto;"><div>Skor Dari (%)</div><div>Skor Sampai (%)</div><div>Multiplier (×)</div><div></div></div>
+        <div id="bandList"><div class="band-row">
+      <input type="text" inputmode="numeric" class="band-from fmt-num" value="0">
+      <input type="text" inputmode="numeric" class="band-to fmt-num" value="70" placeholder="kosong = tanpa batas atas">
+      <input type="number" class="band-mult" step="0.05" value="0">
+      <button type="button" class="tunj-del" title="Hapus">×</button></div><div class="band-row">
+      <input type="text" inputmode="numeric" class="band-from fmt-num" value="70">
+      <input type="text" inputmode="numeric" class="band-to fmt-num" value="90" placeholder="kosong = tanpa batas atas">
+      <input type="number" class="band-mult" step="0.05" value="0.8">
+      <button type="button" class="tunj-del" title="Hapus">×</button></div><div class="band-row">
+      <input type="text" inputmode="numeric" class="band-from fmt-num" value="90">
+      <input type="text" inputmode="numeric" class="band-to fmt-num" value="110" placeholder="kosong = tanpa batas atas">
+      <input type="number" class="band-mult" step="0.05" value="1">
+      <button type="button" class="tunj-del" title="Hapus">×</button></div><div class="band-row">
+      <input type="text" inputmode="numeric" class="band-from fmt-num" value="110">
+      <input type="text" inputmode="numeric" class="band-to fmt-num" value="120" placeholder="kosong = tanpa batas atas">
+      <input type="number" class="band-mult" step="0.05" value="1.2">
+      <button type="button" class="tunj-del" title="Hapus">×</button></div><div class="band-row">
+      <input type="text" inputmode="numeric" class="band-from fmt-num" value="120">
+      <input type="text" inputmode="numeric" class="band-to fmt-num" value="" placeholder="kosong = tanpa batas atas">
+      <input type="number" class="band-mult" step="0.05" value="1.5">
+      <button type="button" class="tunj-del" title="Hapus">×</button></div></div>
+        <button type="button" class="btn-add" id="btnAddBand">+ Tambah Baris Pita</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnHitungPayout">Hitung Payout</button>
+        <button class="btn btn-ghost" id="btnResetPayout">Bersihkan</button>
+      </div>
+      <div class="status-msg" id="payoutStatus"></div>
+    </section>
+
+    <section class="panel" id="payoutResultsPanel" style="display:none;">
+      <div class="btn-row" style="margin:0 0 6px; justify-content:space-between;">
+        <h2 style="margin:0;"><span class="step-num">4</span> Hasil Perhitungan Payout</h2>
+        <div class="btn-row" style="margin:0;">
+          <button class="btn btn-dark btn-sm" id="btnExportPayoutXlsx">Unduh Excel (.xlsx)</button>
+          <button class="btn btn-dark btn-sm" id="btnExportPayoutPdf">Unduh PDF</button>
+        </div>
+      </div>
+      <div id="payoutResults"></div>
+      <div class="btn-row" style="margin-top:16px; padding:16px 0; border-top:1px solid var(--line); justify-content:center;">
+        <button class="btn btn-dark btn-sm" id="btnExportPayoutXlsxBottom">Unduh Excel (.xlsx)</button>
+        <button class="btn btn-dark btn-sm" id="btnExportPayoutPdfBottom">Unduh PDF</button>
+      </div>
+      <script>
+        document.getElementById('btnExportPayoutXlsxBottom').addEventListener('click', () => document.getElementById('btnExportPayoutXlsx').click());
+        document.getElementById('btnExportPayoutPdfBottom').addEventListener('click', () => document.getElementById('btnExportPayoutPdf').click());
+      </script>
+    </section>
+  </section>
+
+</main>
+
+<footer class="appfoot">
+  Berjalan sepenuhnya di browser Anda · tidak ada data yang dikirim ke server manapun · seluruh perhitungan BPJS, PPh 21, pesangon, dan zakat memakai rumus JavaScript deterministik berbasis regulasi (bukan AI generatif) — namun tetap merupakan alat bantu simulasi, bukan pengganti konsultasi HR/pajak/hukum ketenagakerjaan profesional maupun aplikasi payroll resmi perusahaan.
+</footer>
+<div class="footer-credit">
+  <span class="copy">© <span id="footYear">2026</span></span>
+  <a class="li-link" href="https://www.linkedin.com/in/sylvanus-hardiyanto/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Sylvanus Hardiyanto">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="5" fill="#0A66C2"></rect><path fill="#fff" d="M6.5 8.75h2.7v9.3H6.5v-9.3zM7.85 4.4a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zM10.9 8.75h2.6v1.27h.04c.36-.68 1.24-1.4 2.55-1.4 2.73 0 3.23 1.8 3.23 4.14v5.3h-2.7v-4.7c0-1.12-.02-2.56-1.56-2.56-1.56 0-1.8 1.22-1.8 2.48v4.78h-2.7V8.75z"></path></svg>
+    Sylvanus Hardiyanto
+  </a>
+</div>
+
+<!-- ================= MODAL: PILIH ALASAN PHK ================= -->
+<div class="modal-backdrop" id="phkModalBackdrop">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Pilih Alasan Pemutusan Hubungan Kerja</h3>
+      <button class="modal-close" id="btnClosePhkModal">×</button>
+    </div>
+    <div class="modal-body" id="phkModalBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" id="btnCancelPhkModal">Batal</button>
+      <button class="btn btn-primary btn-sm" id="btnConfirmPhkModal">Gunakan Pilihan Ini</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: RUJUKAN REGULASI ================= -->
+<div class="modal-backdrop" id="regModalBackdrop">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Rujukan Regulasi &amp; Konfigurasi Angka</h3>
+      <button class="modal-close" id="btnCloseRegModal">×</button>
+    </div>
+    <div class="modal-body" id="regModalBody">
+      <ul style="font-size:12.5px; line-height:1.8; padding-left:20px; margin:0;">
+        <li>UU No. 40/2004 (SJSN) jo. PP No. 46/2015 tentang JHT — 5,7% total (karyawan 2%, perusahaan 3,7%).</li>
+        <li>PP No. 45/2015 jo. perubahannya tentang JP — 3% total (karyawan 1%, perusahaan 2%), dari upah dengan batas atas Rp10.547.400/bulan (2026).</li>
+        <li>PP No. 44/2015 (dasar 5 kelompok risiko 0,24%–1,74%) jo. PP No. 6/2025 (restrukturisasi iuran JKP &amp; diskon sementara 50% JKK untuk industri padat karya, Feb–Jul 2025) jo. Permenaker No. 1/2025 (tata cara penyelenggaraan JKK/JKM/JHT, mengubah Permenaker No. 5/2021) — iuran ditanggung penuh perusahaan.</li>
+        <li>PP No. 44/2015 — iuran JKM 0,3% dari upah, ditanggung penuh perusahaan.</li>
+        <li>Program JKP (0,36% dari upah sejak 2025: rekomposisi 0,14% dari JKK + 0,22% pemerintah) diatur PP No. 6/2025 jo. Permenaker No. 3/2025 (tata cara pendaftaran &amp; pelaksanaan rekomposisi iuran, mengubah Permenaker No. 7/2021). Didanai APBN + rekomposisi sebagian iuran JKK — bukan potongan tambahan baru bagi perusahaan/karyawan.</li>
+        <li>Perpres No. 82/2018 jo. perubahannya — iuran 5% dari upah (karyawan 1%, perusahaan 4%), batas atas upah Rp12.000.000/bulan.</li>
+        <li>Pasal 7 UU No. 36/2008 jo. UU No. 7/2021 (UU HPP) — PTKP tahunan TK/0 Rp54.000.000, tambahan Rp4.500.000 per status kawin/tanggungan (maks. 3 tanggungan).</li>
+        <li>Lampiran A/B/C PP No. 58/2023 jo. PMK No. 168/2023 — Tarif Efektif Rata-rata (TER) bulanan PPh 21 Pegawai Tetap, berlaku untuk masa pajak selain Masa Pajak Terakhir (Desember).</li>
+        <li>Pasal 17 ayat (1) huruf a UU No. 7/1983 jo. UU No. 7/2021 (UU HPP) — tarif progresif atas Penghasilan Kena Pajak tahunan, dipakai untuk rekonsiliasi Masa Pajak Terakhir (Desember), bukan pemotongan bulanan (TER).</li>
+        <li>Pasal 21 ayat (3) huruf a UU PPh jo. PMK No. 168/2023 — 5% dari penghasilan bruto, maksimal Rp500.000/bulan atau Rp6.000.000/tahun.</li>
+        <li>Fatwa MUI No. 3 Tahun 2003 tentang Zakat Penghasilan &amp; penetapan nisab BAZNAS RI 2026 (setara 85 gram emas = Rp91.681.728/tahun atau Rp7.640.144/bulan). Metode: zakat 2,5% dari penghasilan bruto bulanan bila telah mencapai nisab (metode bruto — salah satu dari dua metode yang diakui, alternatif "metode netto" mengurangi kebutuhan pokok terlebih dahulu).</li>
+        <li>Pasal 156 UU No. 13/2003 sebagaimana diubah Pasal 81 angka 47 UU No. 6/2023 (Cipta Kerja) — tabel Uang Pesangon (maks. 9 bulan upah, masa kerja ≥8 tahun) &amp; Uang Penghargaan Masa Kerja/UPMK (maks. 10 bulan upah, masa kerja ≥24 tahun; syarat minimal masa kerja 3 tahun).</li>
+        <li>PP No. 68/2009 tentang Tarif PPh Pasal 21 atas Uang Pesangon, Uang Manfaat Pensiun, THT, dan JHT yang Dibayarkan Sekaligus — tarif final progresif berlapis: 0% s.d. Rp50 juta, 5% di atas Rp50–100 juta, 15% di atas Rp100–500 juta, 25% di atas Rp500 juta. Berlaku bila dibayarkan sekaligus dalam jangka waktu maks. 2 tahun kalender.</li>
+        <li>PP No. 58/2023 jo. PMK No. 168/2023 (berlaku sejak 1 Januari 2024) — bonus/insentif/THR (penghasilan tidak teratur) TIDAK lagi dipajaki terpisah dengan metode selisih tahunan di bulan pembayarannya (berbeda dari aturan lama PER-16/PJ/2016). Bonus digabungkan ke penghasilan bruto bulan berjalan dan dipotong sekali dengan tarif TER yang berlaku atas total bruto tersebut. Metode selisih tarif Pasal 17 hanya dipakai untuk rekonsiliasi Masa Pajak Terakhir (Desember).</li>
+        <li>PMK No. 105/2025 tentang PPh Pasal 21 Ditanggung Pemerintah (DTP) atas Penghasilan Tertentu dalam Rangka Stimulus Ekonomi Tahun Anggaran 2026 — berlaku Masa Pajak Januari–Desember 2026, mencakup ±133 kode KLU pada 5 sektor (alas kaki; tekstil &amp; pakaian jadi; furnitur; kulit &amp; barang dari kulit; pariwisata). Syarat pegawai tetap: NPWP/NIK terintegrasi Coretax DJP, penghasilan bruto tetap &amp; teratur ≤Rp10.000.000/bulan, tidak sedang menerima insentif DTP lain. Pegawai tidak tetap: upah rata-rata ≤Rp500.000/hari atau ≤Rp10.000.000/bulan. Mekanisme (Pasal 5): PPh 21 yang terutang WAJIB dibayarkan tunai oleh pemberi kerja kepada pegawai (bukan dipotong/disetor ke kas negara), dan pembayaran tunai ini TIDAK diperhitungkan sebagai penghasilan tambahan yang dikenakan pajak. Kelebihan DTP dari PPh 21 tahunan yang sebenarnya terutang tidak dikembalikan/ditagih ke pegawai. Kewajiban pemberi kerja: lapor SPT Masa PPh 21/26 via e-Bupot 21/26 dengan kode DTP paling lambat tanggal 20 bulan berikutnya — kelalaian lapor pada satu Masa Pajak membatalkan insentif untuk SELURUH Tahun Pajak 2026 bagi pemberi kerja tsb. Kesesuaian KLU perusahaan terhadap Lampiran A PMK No. 105/2025 wajib diverifikasi sendiri oleh pengguna — aplikasi ini tidak menyimpan daftar 133 KLU tersebut.</li>
+      </ul>
+      <p style="font-size:11.5px; color:var(--ink-soft); margin-top:14px;">Diperbarui: Juli 2026. Bila pemerintah mengubah salah satu tarif/batas di atas, cukup memperbarui blok konfigurasi <code>REG</code> di dalam kode aplikasi ini — seluruh perhitungan pada kedua tab akan otomatis mengikuti.</p></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost btn-sm" id="btnCloseRegModal2">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<script src="./Payroll &amp; Pesangon Simulator_files/regulasi.js.download"></script>
+<script src="./Payroll &amp; Pesangon Simulator_files/xlsx.full.min.js.download"></script>
+<script>
+document.getElementById('footYear').textContent = new Date().getFullYear();
+</script>
+
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  function fmtRp(n){
+    n = Math.round(n||0);
+    const neg = n<0; n = Math.abs(n);
+    let s = n.toLocaleString('id-ID');
+    return (neg?'-':'') + 'Rp' + s;
+  }
+  function fmtNum(n){ return Math.round(n||0).toLocaleString('id-ID'); }
+  function fmtPct(r){ return (r*100).toLocaleString('id-ID', {maximumFractionDigits:2}) + '%'; }
+  function escapeHtml(s){ return (s==null?'':String(s)).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function showStatus(id, type, html){ const el=$(id); el.className='status-msg show '+type; el.innerHTML=html; }
+
+  // ============================================================
+  // KONFIGURASI REGULASI — dimuat dari regulasi.js (window.HR_REGULASI),
+  // satu sumber bersama yang dipakai lintas aplikasi HR Suite.
+  // JANGAN menghardcode ulang angka regulasi di file ini — edit
+  // regulasi.js bila pemerintah mengubah tarif/batas/tabel.
+  // ============================================================
+  if(typeof window.HR_REGULASI === 'undefined'){
+    document.write('<div style="padding:40px;font-family:sans-serif;color:#8C3B2E;">Gagal memuat regulasi.js. Pastikan file regulasi.js berada di folder yang sama dengan aplikasi ini.</div>');
+    throw new Error('regulasi.js tidak dimuat — pastikan <script src="regulasi.js"> berada sebelum script ini dan filenya ada di folder yang sama.');
+  }
+  const REG = window.HR_REGULASI;
+
+  // Isi dropdown kelas risiko JKK secara dinamis dari regulasi.js (bukan hardcode di HTML)
+  (function populateJkkSelect(){
+    const sel = $('jkkRisk');
+    const defaultIdx = 2; // 'Sedang' — index ke-3 dari 5 opsi standar
+    sel.innerHTML = REG.bpjsTK.jkk.options.map((o,i) =>
+      `<option value="${o.rate}"${i===defaultIdx?' selected':''}>${escapeHtml(o.label)} &mdash; ${(o.rate*100).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})}%</option>`
+    ).join('');
+  })();
+
+  function bracketRate(brackets, value){
+    for(const [upTo, rate] of brackets){ if(value <= upTo) return rate; }
+    return brackets[brackets.length-1][1];
+  }
+  function bracketMonths(table, years){
+    for(const [upTo, months] of table){ if(years < upTo) return months; }
+    return table[table.length-1][1];
+  }
+  // progresif berlapis (dipakai untuk Pasal 17 & PPh final pesangon)
+  function layeredTax(brackets, amount){
+    let tax = 0, lower = 0, detail = [];
+    for(const [upTo, rate] of brackets){
+      if(amount > lower){
+        const top = Math.min(amount, upTo);
+        const portion = top - lower;
+        if(portion > 0){ tax += portion*rate; detail.push({from:lower, to:(upTo===Infinity?amount:upTo), rate, portion, tax:portion*rate}); }
+        lower = upTo;
+      } else break;
+      if(amount <= upTo) break;
+    }
+    return {tax, detail};
+  }
+  // Solusi iteratif Tunjangan PPh 21 untuk metode Gross-Up.
+  // Tunjangan pajak ikut menjadi objek pajak (menaikkan bruto), sehingga
+  // tunjangan = tarif(bruto+tunjangan) x (brutoBase+tunjangan) mesti dicari
+  // lewat titik tetap (fixed-point iteration) — konvergen sangat cepat karena
+  // TER adalah tabel bertingkat dengan jumlah lapisan terbatas.
+  function solveGrossUpTunjangan(brutoBase, terCat){
+    let tunjangan = 0;
+    for(let i=0;i<50;i++){
+      const brutoTotal = brutoBase + tunjangan;
+      const rate = bracketRate(REG.ter[terCat], brutoTotal);
+      const next = rate < 1 ? (rate/(1-rate)) * brutoBase : brutoBase;
+      if(Math.abs(next - tunjangan) < 1){ tunjangan = next; break; }
+      tunjangan = next;
+    }
+    return tunjangan;
+  }
+
+  // ============================================================
+  // TAB SWITCHING
+  // ============================================================
+  document.querySelectorAll('.tabbtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tabbtn').forEach(b=>b.classList.toggle('active', b===btn));
+      document.querySelectorAll('.tabpage').forEach(p=>p.classList.toggle('active', p.id===btn.dataset.tab));
+      if(btn.dataset.tab==='tab2') syncUpahBasis();
+    });
+  });
+
+  // ============================================================
+  // TUNJANGAN DINAMIS (Tetap & Tidak Tetap)
+  // ============================================================
+  function addTunjRow(containerId, defLabel){
+    const wrap = document.createElement('div');
+    wrap.className = 'tunj-row';
+    wrap.innerHTML = `
+      <input type="text" class="tunj-label" placeholder="Nama tunjangan (cth. ${escapeHtml(defLabel)})">
+      <input type="text" inputmode="numeric" class="tunj-amt fmt-num" placeholder="Rp">
+      <button type="button" class="tunj-del" title="Hapus">&times;</button>`;
+    wrap.querySelector('.tunj-del').addEventListener('click', () => wrap.remove());
+    $(containerId).appendChild(wrap);
+  }
+  $('btnAddTunjTetap').addEventListener('click', () => addTunjRow('tunjTetapList','Tunjangan Jabatan'));
+  $('btnAddTunjTidakTetap').addEventListener('click', () => addTunjRow('tunjTidakTetapList','Tunjangan Kehadiran'));
+  addTunjRow('tunjTetapList','Tunjangan Jabatan');
+  addTunjRow('tunjTidakTetapList','Tunjangan Kehadiran');
+
+  function sumTunj(containerId){
+    let total = 0; const items = [];
+    document.querySelectorAll('#'+containerId+' .tunj-row').forEach(row => {
+      const label = row.querySelector('.tunj-label').value.trim() || 'Tunjangan';
+      const amt = NumFmt.parse(row.querySelector('.tunj-amt').value) || 0;
+      if(amt>0){ total += amt; items.push({label, amt}); }
+    });
+    return {total, items};
+  }
+
+  $('statusPajak').addEventListener('change', () => {
+    const v = $('statusPajak').value;
+    if(v && REG.ptkp[v]){
+      $('ptkpHint').innerHTML = REG.ptkp[v].label + ' &mdash; PTKP setahun ' + fmtRp(REG.ptkp[v].amount) + '. Kategori TER: ' + REG.terCategoryByStatus[v] + '.';
+    }
+  });
+
+  // ============================================================
+  // METODE PERHITUNGAN PAYROLL: GROSS / NETT / GROSS-UP
+  // ============================================================
+  let payrollMethod = 'gross';
+  const PAYROLL_METHOD_HINTS = {
+    gross: 'Metode <strong>Gross</strong>: BPJS (bagian karyawan) &amp; PPh 21 dipotong langsung dari gaji karyawan, sehingga Take Home Pay lebih kecil dari Gaji Bruto yang disepakati.',
+    nett: 'Metode <strong>Nett</strong>: perusahaan menanggung penuh BPJS (bagian karyawan) &amp; PPh 21 karyawan sebagai biaya tambahan perusahaan, sehingga karyawan menerima Gaji Bruto secara utuh tanpa potongan apa pun.',
+    grossup: 'Metode <strong>Gross-Up</strong>: perusahaan memberi Tunjangan PPh 21 sebesar pajak yang terutang (dihitung berlapis/iteratif karena tunjangan itu sendiri ikut kena pajak), sehingga beban PPh 21 karyawan ternetralisir sepenuhnya &mdash; Take Home Pay = Gaji Bruto &minus; BPJS bagian karyawan saja (BPJS tetap dipotong dari karyawan, hanya PPh 21 yang dinetralkan).'
+  };
+  function setPayrollMethod(method){
+    payrollMethod = method;
+    document.querySelectorAll('#payrollMethodToggle .mode-btn').forEach(b => b.classList.toggle('active', b.dataset.method===method));
+    $('payrollMethodHint').innerHTML = PAYROLL_METHOD_HINTS[method];
+  }
+  document.querySelectorAll('#payrollMethodToggle .mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => setPayrollMethod(btn.dataset.method));
+  });
+
+  // ============================================================
+  // INSENTIF PPh 21 DTP 2026 (PMK No. 105/2025) — toggle opsional
+  // ============================================================
+  $('dtpEnable').addEventListener('change', () => {
+    $('dtpEligibilityBox').style.display = $('dtpEnable').checked ? '' : 'none';
+  });
+
+  // ============================================================
+  // PAYROLL STATE (dipakai bersama Tab 2)
+  // ============================================================
+  let payrollState = null;
+
+  function computePayroll(){
+    const gajiPokok = NumFmt.parse($('gajiPokok').value) || 0;
+    const status = $('statusPajak').value;
+    const jkkRate = parseFloat($('jkkRisk').value);
+    const includeJP = $('includeJP').value === '1';
+    const tunjTetap = sumTunj('tunjTetapList');
+    const tunjTidakTetap = sumTunj('tunjTidakTetapList');
+
+    if(gajiPokok<=0){ showStatus('payrollStatus','error','Isi Gaji Pokok terlebih dahulu.'); return null; }
+    if(!status){ showStatus('payrollStatus','error','Pilih Status Pajak (PTKP) terlebih dahulu.'); return null; }
+
+    const upahTetap = gajiPokok + tunjTetap.total; // basis pesangon
+    const grossSalary = upahTetap + tunjTidakTetap.total; // diterima karyawan (sebelum potongan)
+
+    // ---- BPJS Ketenagakerjaan ----
+    const jhtEmployee = grossSalary * REG.bpjsTK.jht.employee;
+    const jhtEmployer = grossSalary * REG.bpjsTK.jht.employer;
+    const jpBase = Math.min(grossSalary, REG.bpjsTK.jp.wageCap);
+    const jpEmployee = includeJP ? jpBase * REG.bpjsTK.jp.employee : 0;
+    const jpEmployer = includeJP ? jpBase * REG.bpjsTK.jp.employer : 0;
+    const jkkEmployer = grossSalary * jkkRate;
+    const jkmEmployer = grossSalary * REG.bpjsTK.jkm.employer;
+
+    // ---- BPJS Kesehatan ----
+    const bpjsKesBase = Math.min(grossSalary, REG.bpjsKesehatan.wageCap);
+    const bpjsKesEmployee = bpjsKesBase * REG.bpjsKesehatan.employee;
+    const bpjsKesEmployer = bpjsKesBase * REG.bpjsKesehatan.employer;
+
+    // ---- Penghasilan Bruto utk PPh21 (termasuk premi yg dibayar perusahaan: JKK+JKM+BPJS Kesehatan) ----
+    const brutoPph = grossSalary + jkkEmployer + jkmEmployer + bpjsKesEmployer;
+
+    // ---- PPh 21 bulanan (TER) — nilai pajak "dasar" (skenario Gross/Nett, tanpa tunjangan gross-up) ----
+    const terCat = REG.terCategoryByStatus[status];
+    const terRate = bracketRate(REG.ter[terCat], brutoPph);
+    const pph21Monthly = brutoPph * terRate;
+
+    // ---- Metode Gross-Up: Tunjangan PPh 21 dicari lewat iterasi titik tetap ----
+    // (tunjangan menaikkan bruto, sehingga ikut menaikkan tarif TER yang berlaku)
+    const tunjanganPajak = solveGrossUpTunjangan(brutoPph, terCat);
+    const brutoPphGrossUp = brutoPph + tunjanganPajak;
+    const terRateGrossUp = bracketRate(REG.ter[terCat], brutoPphGrossUp);
+
+    const bpjsEmployeeTotal = jhtEmployee + jpEmployee + bpjsKesEmployee;
+    const bpjsEmployerTotal = jhtEmployer + jpEmployer + jkkEmployer + jkmEmployer + bpjsKesEmployer;
+
+    // ---- Perbandingan 3 metode (selalu dihitung, untuk tabel perbandingan) ----
+    const methodCompare = {
+      gross:   { thp: grossSalary - bpjsEmployeeTotal - pph21Monthly, pajak: pph21Monthly,     tunjanganPajak: 0,              companyExtraCost: 0,                                   totalCost: grossSalary + bpjsEmployerTotal },
+      nett:    { thp: grossSalary,                                    pajak: pph21Monthly,     tunjanganPajak: 0,              companyExtraCost: bpjsEmployeeTotal + pph21Monthly,    totalCost: grossSalary + bpjsEmployerTotal + bpjsEmployeeTotal + pph21Monthly },
+      grossup: { thp: grossSalary - bpjsEmployeeTotal,                pajak: tunjanganPajak,   tunjanganPajak: tunjanganPajak, companyExtraCost: tunjanganPajak,                       totalCost: grossSalary + bpjsEmployerTotal + tunjanganPajak }
+    };
+
+    // ---- Nilai efektif sesuai metode yang dipilih ----
+    const method = payrollMethod;
+    const pph21Effective = methodCompare[method].pajak;
+    const totalPotongan = method==='nett' ? 0 : (method==='grossup' ? bpjsEmployeeTotal : (bpjsEmployeeTotal + pph21Monthly));
+    const thp = methodCompare[method].thp;
+    const companyExtraCost = methodCompare[method].companyExtraCost;
+    const totalCompanyCost = methodCompare[method].totalCost;
+    const brutoPphForAnnual = method==='grossup' ? brutoPphGrossUp : brutoPph;
+
+    // ---- Estimasi lapisan tarif tahunan (Pasal 17), utk narasi ----
+    const brutoAnnual = brutoPphForAnnual * 12;
+    const biayaJabatanAnnual = Math.min(brutoAnnual * REG.biayaJabatan.rate, REG.biayaJabatan.maxYearly);
+    const iuranPensiunAnnual = (jhtEmployee + jpEmployee) * 12;
+    const ptkpAnnual = REG.ptkp[status].amount;
+    const pkpAnnual = Math.max(0, brutoAnnual - biayaJabatanAnnual - iuranPensiunAnnual - ptkpAnnual);
+    let layerLabel = '', layerRate = 0, layerFrom = 0, layerTo = 0;
+    let lower = 0;
+    for(const [upTo, rate] of REG.pasal17){
+      if(pkpAnnual <= upTo || upTo===Infinity){ layerRate = rate; layerFrom = lower; layerTo = upTo; break; }
+      lower = upTo;
+    }
+    const layerIdx = REG.pasal17.findIndex(b => b[1]===layerRate) + 1;
+
+    // ---- Zakat ----
+    const zakatBase = grossSalary;
+    const zakatWajib = zakatBase >= REG.zakat.nisabMonthly;
+    const zakatAmount = zakatWajib ? zakatBase * REG.zakat.rate : 0;
+
+    // ---- Insentif PPh 21 DTP 2026 (PMK No. 105/2025), opsional ----
+    // Catatan mekanisme (Pasal 5 PMK 105/2025): PPh 21 yang terutang TIDAK
+    // dipotong/disetor ke kas negara, melainkan dibayar tunai oleh pemberi
+    // kerja ke pegawai, dan pembayaran tunai itu sendiri tidak dianggap
+    // penghasilan tambahan kena pajak. Dari sisi kas perusahaan, ini
+    // membuat komponen "biaya PPh 21" yang tadinya ditanggung perusahaan
+    // (metode Nett) atau dinetralkan lewat tunjangan (Gross-Up) menjadi
+    // tidak perlu lagi dibayar perusahaan sendiri -- ditanggung negara.
+    // Untuk metode Gross, karyawan yang tadinya menanggung sendiri kini
+    // menerima jumlah itu tunai (naik Take Home Pay), tanpa menambah
+    // biaya perusahaan sama sekali.
+    const dtpReg = REG.pph21DTP2026;
+    const dtpEnabled = $('dtpEnable').checked;
+    const dtpSectorOk = $('dtpSector').checked;
+    const dtpNpwpOk = $('dtpNpwp').checked;
+    const dtpNoOtherOk = $('dtpNoOther').checked;
+    const dtpIncomeOk = upahTetap <= dtpReg.thresholdMonthlyTetap;
+    const dtpEligible = dtpEnabled && dtpSectorOk && dtpNpwpOk && dtpNoOtherOk && dtpIncomeOk;
+
+    let dtpResult = null;
+    if(dtpEnabled){
+      const pph21Saved = pph21Monthly; // besaran PPh 21 dasar yang menjadi objek insentif
+      let thpWithDTP, costWithDTP;
+      if(method==='gross'){
+        // Karyawan tadinya menanggung sendiri -> kini diterima tunai, tanpa menambah biaya perusahaan.
+        thpWithDTP = thp + pph21Saved;
+        costWithDTP = totalCompanyCost;
+      } else if(method==='nett'){
+        // Perusahaan tadinya menanggung PPh21 sbg biaya tambahan -> kini ditanggung negara.
+        thpWithDTP = thp; // karyawan sudah menerima gaji bruto utuh sejak awal
+        costWithDTP = totalCompanyCost - pph21Saved;
+      } else {
+        // Gross-Up: tunjangan pajak internal jadi tidak perlu lagi (digantikan mekanisme DTP).
+        thpWithDTP = thp; // karyawan sudah bebas beban PPh21 sejak awal lewat tunjangan
+        costWithDTP = totalCompanyCost - tunjanganPajak;
+      }
+      dtpResult = {
+        eligible: dtpEligible, incomeOk: dtpIncomeOk, sectorOk: dtpSectorOk, npwpOk: dtpNpwpOk, noOtherOk: dtpNoOtherOk,
+        pph21Saved, thpWithDTP, costWithDTP,
+        employeeGain: thpWithDTP - thp, companySaving: totalCompanyCost - costWithDTP
+      };
+    }
+
+    payrollState = {
+      method, gajiPokok, status, jkkRate, includeJP, tunjTetap, tunjTidakTetap,
+      upahTetap, grossSalary, jhtEmployee, jhtEmployer, jpEmployee, jpEmployer,
+      jkkEmployer, jkmEmployer, bpjsKesEmployee, bpjsKesEmployer, brutoPph,
+      bpjsEmployeeTotal, bpjsEmployerTotal,
+      terCat, terRate, pph21Monthly, tunjanganPajak, brutoPphGrossUp, terRateGrossUp,
+      pph21Effective, methodCompare, companyExtraCost, totalCompanyCost,
+      brutoAnnual, biayaJabatanAnnual, iuranPensiunAnnual,
+      ptkpAnnual, pkpAnnual, layerRate, layerFrom, layerTo, layerIdx,
+      totalPotongan, thp, zakatBase, zakatWajib, zakatAmount,
+      dtpResult
+    };
+    return payrollState;
+  }
+
+  function renderPayrollResults(d){
+    const s = REG.ptkp[d.status];
+    let html = '';
+
+    html += `<div class="result-block"><h3>Ringkasan Komponen Upah</h3>
+      <table class="dc-table"><tr><th>Komponen</th><th style="text-align:right;">Nominal</th></tr>
+      <tr><td>Gaji Pokok</td><td class="num">${fmtRp(d.gajiPokok)}</td></tr>
+      ${d.tunjTetap.items.map(i=>`<tr><td>${escapeHtml(i.label)} (Tunjangan Tetap)</td><td class="num">${fmtRp(i.amt)}</td></tr>`).join('')}
+      ${d.tunjTidakTetap.items.map(i=>`<tr><td>${escapeHtml(i.label)} (Tunjangan Tidak Tetap)</td><td class="num">${fmtRp(i.amt)}</td></tr>`).join('')}
+      <tr class="total"><td>Upah Tetap (basis pesangon)</td><td class="num">${fmtRp(d.upahTetap)}</td></tr>
+      <tr class="grand"><td>Total Penghasilan Bruto Sebulan (diterima karyawan)</td><td class="num">${fmtRp(d.grossSalary)}</td></tr>
+      </table></div>`;
+
+    const methodLabel = {gross:'Gross', nett:'Nett', grossup:'Gross-Up'}[d.method];
+    html += `<div class="result-block"><h3>Metode Perhitungan: ${methodLabel}</h3>
+      <div class="narr-box"><strong>Apa artinya untuk karyawan ini?</strong> ${
+        d.method==='gross'
+          ? `Karyawan menanggung sendiri BPJS bagian karyawan (${fmtRp(d.bpjsEmployeeTotal)}) dan PPh 21 (${fmtRp(d.pph21Monthly)}) &mdash; keduanya dipotong langsung dari Gaji Bruto ${fmtRp(d.grossSalary)}, sehingga Take Home Pay menjadi ${fmtRp(d.thp)}.`
+        : d.method==='nett'
+          ? `Perusahaan menanggung penuh BPJS bagian karyawan (${fmtRp(d.bpjsEmployeeTotal)}) dan PPh 21 (${fmtRp(d.pph21Monthly)}) sebagai biaya tambahan di luar Gaji Bruto, sehingga karyawan menerima Gaji Bruto ${fmtRp(d.grossSalary)} secara utuh sebagai Take Home Pay, tanpa potongan apa pun.`
+          : `Perusahaan memberi Tunjangan PPh 21 sebesar ${fmtRp(d.tunjanganPajak)} (dihitung berlapis karena tunjangan ini sendiri menjadi objek pajak, dengan tarif TER akhir ${fmtPct(d.terRateGrossUp)}). Tunjangan ini menetralkan beban PPh 21 karyawan sepenuhnya, sehingga Take Home Pay = Gaji Bruto ${fmtRp(d.grossSalary)} &minus; BPJS bagian karyawan ${fmtRp(d.bpjsEmployeeTotal)} = ${fmtRp(d.thp)} (BPJS tetap dipotong dari karyawan; hanya PPh 21 yang dinetralkan).`
+      }</div>
+      </div>`;
+
+    html += `<div class="result-block"><h3>Detail BPJS Ketenagakerjaan</h3>
+      <table class="dc-table"><tr><th>Program</th><th style="text-align:right;">Karyawan</th><th style="text-align:right;">Perusahaan</th><th style="text-align:right;">Total</th></tr>
+      <tr><td>Jaminan Hari Tua (JHT) — 5,7%</td><td class="num">${fmtRp(d.jhtEmployee)} (2%)</td><td class="num">${fmtRp(d.jhtEmployer)} (3,7%)</td><td class="num">${fmtRp(d.jhtEmployee+d.jhtEmployer)}</td></tr>
+      <tr><td>Jaminan Pensiun (JP) — 3%${d.includeJP?'':' (tidak diikutkan)'}</td><td class="num">${fmtRp(d.jpEmployee)} (1%)</td><td class="num">${fmtRp(d.jpEmployer)} (2%)</td><td class="num">${fmtRp(d.jpEmployee+d.jpEmployer)}</td></tr>
+      <tr><td>Jaminan Kecelakaan Kerja (JKK) — ${fmtPct(d.jkkRate)}</td><td class="num">&mdash;</td><td class="num">${fmtRp(d.jkkEmployer)}</td><td class="num">${fmtRp(d.jkkEmployer)}</td></tr>
+      <tr><td>Jaminan Kematian (JKM) — 0,3%</td><td class="num">&mdash;</td><td class="num">${fmtRp(d.jkmEmployer)}</td><td class="num">${fmtRp(d.jkmEmployer)}</td></tr>
+      <tr class="total"><td>Total BPJS Ketenagakerjaan</td><td class="num">${fmtRp(d.jhtEmployee+d.jpEmployee)}</td><td class="num">${fmtRp(d.jhtEmployer+d.jpEmployer+d.jkkEmployer+d.jkmEmployer)}</td><td class="num">${fmtRp(d.jhtEmployee+d.jpEmployee+d.jhtEmployer+d.jpEmployer+d.jkkEmployer+d.jkmEmployer)}</td></tr>
+      </table>
+      <p class="rb-note">Batas atas upah untuk iuran JP: ${fmtRp(REG.bpjsTK.jp.wageCap)}/bulan. ${REG.bpjsTK.jkpNote}</p></div>`;
+
+    html += `<div class="result-block"><h3>Detail BPJS Kesehatan</h3>
+      <table class="dc-table"><tr><th>Program</th><th style="text-align:right;">Karyawan (1%)</th><th style="text-align:right;">Perusahaan (4%)</th><th style="text-align:right;">Total (5%)</th></tr>
+      <tr><td>BPJS Kesehatan${d.grossSalary>REG.bpjsKesehatan.wageCap?' (dihitung dari batas atas '+fmtRp(REG.bpjsKesehatan.wageCap)+')':''}</td><td class="num">${fmtRp(d.bpjsKesEmployee)}</td><td class="num">${fmtRp(d.bpjsKesEmployer)}</td><td class="num">${fmtRp(d.bpjsKesEmployee+d.bpjsKesEmployer)}</td></tr>
+      </table></div>`;
+
+    const layerRangeLabel = d.layerTo===Infinity ? ('di atas '+fmtRp(d.layerFrom)) : (fmtRp(d.layerFrom)+' s.d. '+fmtRp(d.layerTo));
+    html += `<div class="result-block"><h3>Detail PPh Pasal 21</h3>
+      <table class="dc-table"><tr><th>Komponen</th><th style="text-align:right;">Nominal</th></tr>
+      <tr><td>Penghasilan Bruto Sebulan (upah + premi JKK/JKM/Kesehatan yg dibayar perusahaan)</td><td class="num">${fmtRp(d.brutoPph)}</td></tr>
+      <tr><td>Kategori TER (berdasar status ${escapeHtml(s.label)})</td><td class="num">Kategori ${d.terCat}</td></tr>
+      <tr><td>Tarif Efektif Rata-rata (TER) bulanan (dasar, sebelum tunjangan gross-up)</td><td class="num">${fmtPct(d.terRate)}</td></tr>
+      <tr><td>PPh 21 dasar (metode Gross/Nett)</td><td class="num">${fmtRp(d.pph21Monthly)}</td></tr>
+      ${d.method==='grossup' ? `
+      <tr><td>Penghasilan Bruto + Tunjangan PPh 21 (basis gross-up)</td><td class="num">${fmtRp(d.brutoPphGrossUp)}</td></tr>
+      <tr><td>Tarif TER akhir setelah gross-up</td><td class="num">${fmtPct(d.terRateGrossUp)}</td></tr>
+      <tr><td>Tunjangan PPh 21 (gross-up, iteratif)</td><td class="num">${fmtRp(d.tunjanganPajak)}</td></tr>` : ''}
+      <tr class="grand"><td>PPh 21 ${d.method==='nett'?'Ditanggung Perusahaan':(d.method==='grossup'?'Dinetralkan lewat Tunjangan Pajak':'Dipotong')} Bulan Ini</td><td class="num">${fmtRp(d.pph21Effective)}</td></tr>
+      </table>
+      <div class="narr-box"><strong>Estimasi lapisan tarif tahunan (Pasal 17):</strong> Bila upah bulan ini konsisten sepanjang tahun, estimasi Penghasilan Kena Pajak (PKP) setahun adalah ${fmtRp(d.pkpAnnual)}
+      (Bruto setahun ${fmtRp(d.brutoAnnual)} &minus; biaya jabatan ${fmtRp(d.biayaJabatanAnnual)} &minus; iuran pensiun/JHT karyawan setahun ${fmtRp(d.iuranPensiunAnnual)} &minus; PTKP ${fmtRp(d.ptkpAnnual)}),
+      yang berada pada <strong>Lapisan ke-${d.layerIdx} tarif Pasal 17 UU PPh (${fmtPct(d.layerRate)})</strong>, rentang PKP ${layerRangeLabel}.
+      Catatan: pemotongan bulanan tetap memakai TER di atas; tarif Pasal 17 baru dipakai untuk rekonsiliasi Masa Pajak Terakhir (Desember) sesuai PP No. 58/2023.</div>
+      </div>`;
+
+    html += `<div class="result-block"><h3>Take Home Pay (Metode ${methodLabel})</h3>
+      <table class="dc-table"><tr><th>Komponen</th><th style="text-align:right;">Nominal</th></tr>
+      <tr><td>Total Penghasilan Bruto Sebulan</td><td class="num">${fmtRp(d.grossSalary)}</td></tr>
+      ${d.method==='nett' ? `
+      <tr><td>Potongan BPJS &amp; PPh 21 (ditanggung penuh oleh perusahaan)</td><td class="num">Rp0</td></tr>` : `
+      <tr><td>Potongan BPJS Ketenagakerjaan (JHT+JP karyawan)</td><td class="num">-${fmtRp(d.jhtEmployee+d.jpEmployee)}</td></tr>
+      <tr><td>Potongan BPJS Kesehatan (karyawan)</td><td class="num">-${fmtRp(d.bpjsKesEmployee)}</td></tr>
+      <tr><td>Potongan PPh 21${d.method==='grossup'?' (dinetralkan tunjangan, efek bersih Rp0)':''}</td><td class="num">${d.method==='grossup'?'Rp0':'-'+fmtRp(d.pph21Monthly)}</td></tr>`}
+      <tr class="thp"><td>Take Home Pay</td><td class="num">${fmtRp(d.thp)}</td></tr>
+      </table></div>`;
+
+    html += `<div class="result-block"><h3>Total Biaya Perusahaan (Metode ${methodLabel})</h3>
+      <table class="dc-table"><tr><th>Komponen</th><th style="text-align:right;">Nominal</th></tr>
+      <tr><td>Gaji Bruto (Gaji Pokok + Tunjangan Tetap + Tidak Tetap)</td><td class="num">${fmtRp(d.grossSalary)}</td></tr>
+      <tr><td>Iuran BPJS bagian Perusahaan (JHT+JP+JKK+JKM+Kesehatan)</td><td class="num">${fmtRp(d.bpjsEmployerTotal)}</td></tr>
+      <tr><td>Biaya tambahan metode ${methodLabel}${d.method==='gross'?' (tidak ada, karyawan menanggung sendiri)':(d.method==='nett'?' (BPJS + PPh 21 karyawan ditanggung perusahaan)':' (Tunjangan PPh 21 gross-up)')}</td><td class="num">${fmtRp(d.companyExtraCost)}</td></tr>
+      <tr class="grand"><td>Total Biaya Perusahaan per Bulan untuk Karyawan Ini</td><td class="num">${fmtRp(d.totalCompanyCost)}</td></tr>
+      </table></div>`;
+
+    html += `<div class="result-block"><h3>Perbandingan 3 Metode Perhitungan</h3>
+      <p class="rb-note">Tabel ini selalu dihitung untuk ketiga metode dari data yang sama, agar Anda bisa membandingkan dampaknya terhadap Take Home Pay karyawan dan Total Biaya Perusahaan &mdash; terlepas dari metode mana yang dipilih di atas.</p>
+      <table class="dc-table"><tr><th>Metode</th><th style="text-align:right;">Take Home Pay</th><th style="text-align:right;">PPh 21 / Tunjangan Pajak</th><th style="text-align:right;">Total Biaya Perusahaan</th></tr>
+      <tr class="${d.method==='gross'?'grand':''}"><td>Gross</td><td class="num">${fmtRp(d.methodCompare.gross.thp)}</td><td class="num">${fmtRp(d.methodCompare.gross.pajak)}</td><td class="num">${fmtRp(d.methodCompare.gross.totalCost)}</td></tr>
+      <tr class="${d.method==='nett'?'grand':''}"><td>Nett</td><td class="num">${fmtRp(d.methodCompare.nett.thp)}</td><td class="num">${fmtRp(d.methodCompare.nett.pajak)}</td><td class="num">${fmtRp(d.methodCompare.nett.totalCost)}</td></tr>
+      <tr class="${d.method==='grossup'?'grand':''}"><td>Gross-Up</td><td class="num">${fmtRp(d.methodCompare.grossup.thp)}</td><td class="num">${fmtRp(d.methodCompare.grossup.pajak)}</td><td class="num">${fmtRp(d.methodCompare.grossup.totalCost)}</td></tr>
+      </table>
+      <p class="rb-note">Baris tersorot (warna emas) adalah metode yang dipilih di atas. Perhatikan pola umum: Take Home Pay tertinggi ada pada Nett, namun Total Biaya Perusahaan juga tertinggi di Nett; Gross memberi Biaya Perusahaan terendah namun Take Home Pay terendah; Gross-Up berada di tengah &mdash; karyawan tetap menanggung BPJS sendiri, namun bebas dari beban PPh 21.</p>
+      </div>`;
+
+    if(d.dtpResult){
+      const dtp = d.dtpResult;
+      const failedReasons = [];
+      if(!dtp.incomeOk) failedReasons.push(`Penghasilan bruto tetap &amp; teratur (${fmtRp(d.upahTetap)}) melebihi batas Rp10.000.000/bulan`);
+      if(!dtp.sectorOk) failedReasons.push('Kesesuaian sektor/KLU belum dicentang/diverifikasi');
+      if(!dtp.npwpOk) failedReasons.push('Integrasi NPWP/NIK ke Coretax belum dicentang/diverifikasi');
+      if(!dtp.noOtherOk) failedReasons.push('Konfirmasi tidak menerima insentif DTP lain belum dicentang');
+
+      if(!dtp.eligible){
+        html += `<div class="result-block"><h3>Insentif PPh 21 DTP 2026 (PMK No. 105/2025)</h3>
+          <div class="narr-box" style="background:var(--red-pale); border-color:var(--red); color:var(--red);"><strong>Belum memenuhi syarat simulasi insentif ini:</strong>
+          <ul style="margin:8px 0 0; padding-left:20px;">${failedReasons.map(r=>`<li>${r}</li>`).join('')}</ul>
+          </div>
+          <p class="rb-note">Selama syarat di atas belum terpenuhi, perhitungan Take Home Pay &amp; Biaya Perusahaan di atas <strong>tidak</strong> memasukkan efek insentif ini.</p>
+          </div>`;
+      } else {
+        html += `<div class="result-block"><h3>Efek Insentif PPh 21 DTP 2026 (PMK No. 105/2025)</h3>
+          <div class="narr-box"><strong>Memenuhi syarat (berdasarkan konfirmasi Anda).</strong> PPh 21 bulan ini sebesar ${fmtRp(dtp.pph21Saved)} <strong>tidak</strong> dipotong dari karyawan maupun disetor ke kas negara &mdash; melainkan wajib dibayarkan tunai oleh perusahaan langsung ke karyawan (Pasal 5 PMK No. 105/2025), dan pembayaran tunai ini tidak dihitung sebagai penghasilan tambahan kena pajak.${d.method==='grossup' ? ' Karena metode Gross-Up sudah menetralkan PPh 21 lewat tunjangan internal, tunjangan tersebut menjadi tidak diperlukan lagi selama insentif ini berlaku — sebaiknya nonaktifkan salah satu agar tidak terjadi duplikasi mekanisme.' : ''}</div>
+          <table class="dc-table"><tr><th>Komponen</th><th style="text-align:right;">Tanpa Insentif (Metode ${methodLabel})</th><th style="text-align:right;">Dengan Insentif DTP</th></tr>
+          <tr><td>Take Home Pay Karyawan</td><td class="num">${fmtRp(d.thp)}</td><td class="num">${fmtRp(dtp.thpWithDTP)}</td></tr>
+          <tr><td>Total Biaya Perusahaan</td><td class="num">${fmtRp(d.totalCompanyCost)}</td><td class="num">${fmtRp(dtp.costWithDTP)}</td></tr>
+          <tr class="grand"><td>Selisih</td><td class="num" colspan="2" style="text-align:center;">THP karyawan ${dtp.employeeGain>0?'naik':'tetap'} ${fmtRp(Math.abs(dtp.employeeGain))}; Biaya perusahaan ${dtp.companySaving>0?'hemat':'tetap'} ${fmtRp(Math.abs(dtp.companySaving))}</td></tr>
+          </table>
+          <p class="rb-note"><strong>Sifat insentif ini periodik/tahunan</strong> &mdash; per regulasi saat ini hanya berlaku ${REG.pph21DTP2026.periodLabel}. Perusahaan tetap wajib melapor SPT Masa PPh 21/26 lewat e-Bupot 21/26 dengan kode DTP paling lambat tanggal 20 bulan berikutnya; kelalaian lapor pada satu Masa Pajak membatalkan insentif untuk seluruh Tahun Pajak 2026. Verifikasi ulang kesesuaian KLU perusahaan Anda terhadap Lampiran A PMK No. 105/2025 sebelum menerapkan ini secara riil pada payroll perusahaan.</p>
+          </div>`;
+      }
+    }
+
+    html += `<div class="result-block"><h3>Perhitungan Zakat Penghasilan</h3>
+      <table class="dc-table"><tr><th>Komponen</th><th style="text-align:right;">Nominal</th></tr>
+      <tr><td>Dasar Zakat (Penghasilan Bruto Sebulan)</td><td class="num">${fmtRp(d.zakatBase)}</td></tr>
+      <tr><td>Nisab Bulanan (setara 85 gram emas/12)</td><td class="num">${fmtRp(REG.zakat.nisabMonthly)}</td></tr>
+      <tr><td>Status Nisab</td><td class="num">${d.zakatWajib?'Mencapai nisab — wajib zakat':'Belum mencapai nisab'}</td></tr>
+      <tr class="grand"><td>Zakat Penghasilan (2,5%)</td><td class="num">${fmtRp(d.zakatAmount)}</td></tr>
+      </table>
+      <div class="zakat-box"><strong>Dasar perhitungan:</strong> mengikuti Fatwa MUI No. 3/2003 tentang Zakat Penghasilan dan nisab BAZNAS RI 2026 (85 gram emas = ${fmtRp(REG.zakat.nisabYearly)}/tahun atau ${fmtRp(REG.zakat.nisabMonthly)}/bulan). Zakat dihitung 2,5% dari penghasilan bruto bulanan (metode bruto) apabila telah mencapai nisab. Ini adalah panduan umum — sebagian ulama/lembaga menggunakan metode netto (dikurangi kebutuhan pokok terlebih dahulu); konsultasikan dengan lembaga amil zakat/ustadz rujukan Anda untuk keputusan final.</div>
+      </div>`;
+
+    $('payrollResults').innerHTML = html;
+    $('payrollResultsPanel').style.display = '';
+  }
+
+  $('btnHitungPayroll').addEventListener('click', () => {
+    const d = computePayroll();
+    if(!d) return;
+    renderPayrollResults(d);
+    showStatus('payrollStatus','success','Perhitungan berhasil. Gulir ke bawah untuk melihat detail hasil.');
+    syncUpahBasis();
+  });
+  $('btnResetPayroll').addEventListener('click', () => {
+    $('gajiPokok').value=''; $('statusPajak').value=''; $('jkkRisk').value='0.0089'; $('includeJP').value='1';
+    $('tunjTetapList').innerHTML=''; $('tunjTidakTetapList').innerHTML='';
+    addTunjRow('tunjTetapList','Tunjangan Jabatan'); addTunjRow('tunjTidakTetapList','Tunjangan Kehadiran');
+    setPayrollMethod('gross');
+    $('dtpEnable').checked=false; $('dtpSector').checked=false; $('dtpNpwp').checked=false; $('dtpNoOther').checked=false;
+    $('dtpEligibilityBox').style.display='none';
+    $('payrollResultsPanel').style.display='none'; $('payrollStatus').className='status-msg';
+    payrollState = null; syncUpahBasis();
+  });
+
+  // ============================================================
+  // TAB 2: PESANGON
+  // ============================================================
+  let chosenPhk = null;
+
+  const PHK_REASONS = [
+    { group:'Faktor pengali 0,5× Uang Pesangon, 1× UPMK', items:[
+      {id:'akuisisi-syarat-berubah', label:'Pengambilalihan perusahaan yang mengubah syarat kerja, pekerja tidak bersedia', pMult:0.5, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 43'},
+      {id:'efisiensi-rugi', label:'Perusahaan melakukan efisiensi karena sudah mengalami kerugian', pMult:0.5, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 44'},
+      {id:'tutup-rugi', label:'Perusahaan tutup karena kerugian terus-menerus/tidak terus-menerus selama 2 tahun', pMult:0.5, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 45'},
+      {id:'force-majeure-tutup', label:'Perusahaan tutup karena keadaan memaksa (force majeure)', pMult:0.5, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 46'},
+      {id:'pkpu-rugi', label:'Perusahaan PKPU (penundaan kewajiban pembayaran utang) karena kerugian', pMult:0.5, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 47'},
+      {id:'pailit', label:'Perusahaan pailit', pMult:0.5, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 48'},
+      {id:'pelanggaran-sp3', label:'Pekerja melanggar Perjanjian Kerja/PP/PKB setelah SP 1, 2, dan 3', pMult:0.5, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 52'}
+    ]},
+    { group:'Faktor pengali 0,75× Uang Pesangon, 1× UPMK', items:[
+      {id:'force-majeure-tidak-tutup', label:'Keadaan memaksa (force majeure) yang tidak mengakibatkan perusahaan tutup', pMult:0.75, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 46'}
+    ]},
+    { group:'Faktor pengali 1× Uang Pesangon, 1× UPMK', items:[
+      {id:'merger-tidak-bersedia', label:'Penggabungan/peleburan/pemisahan perusahaan, pekerja atau pengusaha tidak bersedia melanjutkan hubungan kerja', pMult:1, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 41'},
+      {id:'akuisisi-biasa', label:'Pengambilalihan perusahaan (tanpa perubahan syarat kerja yang merugikan)', pMult:1, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 42'},
+      {id:'efisiensi-cegah-rugi', label:'Perusahaan melakukan efisiensi untuk mencegah kerugian', pMult:1, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 44'},
+      {id:'tutup-bukan-rugi', label:'Perusahaan tutup bukan karena kerugian', pMult:1, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 45'},
+      {id:'pkpu-bukan-rugi', label:'Perusahaan PKPU bukan karena kerugian', pMult:1, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 47'},
+      {id:'pengusaha-melanggar', label:'Pekerja mengajukan PHK karena pengusaha melakukan perbuatan pada Pasal 36 huruf g (menganiaya/menghina/mengancam, dsb.)', pMult:1, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 36 & 50'}
+    ]},
+    { group:'Faktor pengali 1,75× Uang Pesangon, 1× UPMK', items:[
+      {id:'pensiun', label:'Pekerja memasuki usia pensiun', pMult:1.75, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 56'}
+    ]},
+    { group:'Faktor pengali 2× Uang Pesangon, 1× UPMK', items:[
+      {id:'sakit-cacat', label:'Pekerja sakit berkepanjangan/cacat akibat kecelakaan kerja dan tidak dapat bekerja melebihi 12 bulan', pMult:2, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 54'},
+      {id:'meninggal', label:'Pekerja meninggal dunia', pMult:2, uMult:1, uphOk:true, cite:'PP No. 35/2021 Pasal 57'}
+    ]},
+    { group:'Tanpa Uang Pesangon / UPMK (hanya UPH, sesuai ketentuan)', items:[
+      {id:'mengundurkan-diri', label:'Pekerja mengundurkan diri (resign) atas kemauan sendiri', pMult:0, uMult:0, uphOk:true, note:'Berhak UPH + uang pisah bila diatur PK/PP/PKB (besaran uang pisah tidak diatur nominalnya oleh UU, tergantung kesepakatan perusahaan).', cite:'PP No. 35/2021 Pasal 50 & 51'},
+      {id:'mangkir', label:'Mangkir 5 hari kerja berturut-turut tanpa keterangan tertulis (dikualifikasikan mengundurkan diri)', pMult:0, uMult:0, uphOk:true, note:'Berhak UPH + uang pisah bila diatur PK/PP/PKB.', cite:'Pasal 168 UU No. 13/2003'},
+      {id:'kesalahan-berat', label:'Pekerja melakukan kesalahan mendesak/berat (pencurian, penganiayaan, dsb., dikuatkan bukti/putusan)', pMult:0, uMult:0, uphOk:true, note:'Berhak UPH; uang pisah bila diatur PK/PP/PKB.', cite:'PP No. 35/2021 Pasal 52'}
+    ]}
+  ];
+
+  function renderPhkModal(){
+    let html = '';
+    PHK_REASONS.forEach(g => {
+      html += `<div class="phk-group-title">${escapeHtml(g.group)}</div>`;
+      g.items.forEach(it => {
+        html += `<div class="phk-option${chosenPhk&&chosenPhk.id===it.id?' active':''}" data-id="${it.id}">
+          <div><span class="po-label">${escapeHtml(it.label)}</span><span class="po-cite">${escapeHtml(it.cite)}${it.note?' — '+escapeHtml(it.note):''}</span></div>
+          <span class="po-mult">${it.pMult}× UP / ${it.uMult}× UPMK</span>
+        </div>`;
+      });
+    });
+    $('phkModalBody').innerHTML = html;
+    document.querySelectorAll('#phkModalBody .phk-option').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('#phkModalBody .phk-option').forEach(o=>o.classList.remove('active'));
+        el.classList.add('active');
+        el.dataset.selected = '1';
+      });
+    });
+  }
+  function findReasonById(id){
+    for(const g of PHK_REASONS){ const f = g.items.find(i=>i.id===id); if(f) return f; }
+    return null;
+  }
+
+  $('btnOpenPhkModal').addEventListener('click', () => { renderPhkModal(); $('phkModalBackdrop').classList.add('show'); });
+  $('btnClosePhkModal').addEventListener('click', () => $('phkModalBackdrop').classList.remove('show'));
+  $('btnCancelPhkModal').addEventListener('click', () => $('phkModalBackdrop').classList.remove('show'));
+  $('btnConfirmPhkModal').addEventListener('click', () => {
+    const active = document.querySelector('#phkModalBody .phk-option.active');
+    if(!active){ $('phkModalBackdrop').classList.remove('show'); return; }
+    chosenPhk = findReasonById(active.dataset.id);
+    $('phkChosenDisplay').innerHTML = `<span class="lbl">${escapeHtml(chosenPhk.label)}</span><span class="cite">${escapeHtml(chosenPhk.cite)} &middot; ${chosenPhk.pMult}× Uang Pesangon, ${chosenPhk.uMult}× UPMK${chosenPhk.note?' — '+escapeHtml(chosenPhk.note):''}</span>`;
+    $('phkModalBackdrop').classList.remove('show');
+  });
+
+  function syncUpahBasis(){
+    if(payrollState){
+      $('upahBasisDisplay').value = fmtRp(payrollState.upahTetap);
+      $('upahBasisHint').textContent = 'Gaji Pokok ' + fmtRp(payrollState.gajiPokok) + ' + Tunjangan Tetap ' + fmtRp(payrollState.upahTetap-payrollState.gajiPokok) + '. Diambil otomatis dari Tab 1.';
+    } else {
+      $('upahBasisDisplay').value = '';
+      $('upahBasisHint').textContent = 'Isi dan hitung dahulu data di Tab 1 agar nilai ini terisi otomatis.';
+    }
+  }
+
+  function calcMasaKerja(startStr, endStr){
+    const start = new Date(startStr+'T00:00:00'), end = new Date(endStr+'T00:00:00');
+    let years = end.getFullYear()-start.getFullYear();
+    let months = end.getMonth()-start.getMonth();
+    let days = end.getDate()-start.getDate();
+    if(days<0){ months -= 1; days += new Date(end.getFullYear(), end.getMonth(), 0).getDate(); }
+    if(months<0){ years -= 1; months += 12; }
+    const totalMonths = years*12+months;
+    return {years, months, days, totalMonths, label: years+' tahun '+months+' bulan '+days+' hari'};
+  }
+
+  let pesangonState = null;
+
+  function computePesangon(){
+    if(!payrollState){ showStatus('pesangonStatus','error','Isi dan hitung data Tab 1 (Gaji Pokok & Tunjangan Tetap) terlebih dahulu.'); return null; }
+    if(!chosenPhk){ showStatus('pesangonStatus','error','Pilih Alasan PHK terlebih dahulu.'); return null; }
+    const tglMulai = $('tglMulai').value, tglBerakhir = $('tglBerakhir').value;
+    if(!tglMulai || !tglBerakhir){ showStatus('pesangonStatus','error','Isi Tanggal Mulai dan Tanggal Berakhir Bekerja.'); return null; }
+    if(new Date(tglBerakhir) < new Date(tglMulai)){ showStatus('pesangonStatus','error','Tanggal Berakhir tidak boleh sebelum Tanggal Mulai.'); return null; }
+
+    const upah = payrollState.upahTetap;
+    const mk = calcMasaKerja(tglMulai, tglBerakhir);
+    const sisaCuti = NumFmt.parse($('sisaCuti').value) || 0;
+    const biayaPulang = NumFmt.parse($('biayaPulang').value) || 0;
+    const includeHousing = $('includeHousing15').checked;
+
+    const upMonthsBase = bracketMonths(REG.pesangonUP, mk.years);
+    const upmkMonthsBase = bracketMonths(REG.upmk, mk.years);
+
+    const upAmount = upMonthsBase * upah * chosenPhk.pMult;
+    const upmkAmount = upmkMonthsBase * upah * chosenPhk.uMult;
+
+    const uphCuti = (sisaCuti/25) * upah;
+    const uphHousing = includeHousing ? (upAmount+upmkAmount) * 0.15 : 0;
+    const uphTotal = uphCuti + biayaPulang + uphHousing;
+
+    const totalKompensasi = upAmount + upmkAmount + uphTotal;
+
+    // PPh21 final pesangon: dikenakan atas UP+UPMK+UPH sekaligus (lump sum), progresif berlapis PP 68/2009
+    const pphCalc = layeredTax(REG.pphPesangonFinal, totalKompensasi);
+    const netAfterTax = totalKompensasi - pphCalc.tax;
+
+    pesangonState = {
+      upah, mk, sisaCuti, biayaPulang, includeHousing,
+      upMonthsBase, upmkMonthsBase, upAmount, upmkAmount,
+      uphCuti, uphHousing, uphTotal, totalKompensasi, pphCalc, netAfterTax
+    };
+    return pesangonState;
+  }
+
+  function renderPesangonResults(d){
+    let html = '';
+    html += `<div class="result-block"><h3>Masa Kerja &amp; Alasan PHK</h3>
+      <table class="dc-table">
+      <tr><td class="dc-label" style="font-weight:600; width:40%;">Alasan PHK</td><td>${escapeHtml(chosenPhk.label)} (${escapeHtml(chosenPhk.cite)})</td></tr>
+      <tr><td class="dc-label" style="font-weight:600;">Masa Kerja</td><td>${d.mk.label} (dibulatkan ke bawah menjadi ${d.mk.years} tahun penuh untuk penentuan tabel)</td></tr>
+      <tr><td class="dc-label" style="font-weight:600;">Upah Basis Pesangon</td><td>${fmtRp(d.upah)}</td></tr>
+      </table></div>`;
+
+    html += `<div class="result-block"><h3>Uang Pesangon</h3>
+      <table class="dc-table"><tr><th>Komponen</th><th style="text-align:right;">Nilai</th></tr>
+      <tr><td>Ketentuan bulan upah menurut masa kerja (Tabel Pasal 156 ayat 2)</td><td class="num">${d.upMonthsBase} bulan upah</td></tr>
+      <tr><td>Faktor pengali sesuai alasan PHK</td><td class="num">${chosenPhk.pMult}×</td></tr>
+      <tr class="grand"><td>Uang Pesangon = ${chosenPhk.pMult} × ${d.upMonthsBase} × ${fmtRp(d.upah)}</td><td class="num">${fmtRp(d.upAmount)}</td></tr>
+      </table></div>`;
+
+    html += `<div class="result-block"><h3>Uang Penghargaan Masa Kerja (UPMK)</h3>
+      <table class="dc-table"><tr><th>Komponen</th><th style="text-align:right;">Nilai</th></tr>
+      <tr><td>Ketentuan bulan upah menurut masa kerja (Tabel Pasal 156 ayat 3)${d.upmkMonthsBase===0?' — masa kerja belum memenuhi syarat minimal 3 tahun':''}</td><td class="num">${d.upmkMonthsBase} bulan upah</td></tr>
+      <tr><td>Faktor pengali sesuai alasan PHK</td><td class="num">${chosenPhk.uMult}×</td></tr>
+      <tr class="grand"><td>UPMK = ${chosenPhk.uMult} × ${d.upmkMonthsBase} × ${fmtRp(d.upah)}</td><td class="num">${fmtRp(d.upmkAmount)}</td></tr>
+      </table></div>`;
+
+    html += `<div class="result-block"><h3>Uang Penggantian Hak (UPH)</h3>
+      <table class="dc-table"><tr><th>Komponen</th><th style="text-align:right;">Nilai</th></tr>
+      <tr><td>Cuti tahunan belum diambil/gugur (${d.sisaCuti} hari ÷ 25 hari × upah)</td><td class="num">${fmtRp(d.uphCuti)}</td></tr>
+      <tr><td>Biaya penggantian ongkos pulang</td><td class="num">${fmtRp(d.biayaPulang)}</td></tr>
+      <tr><td>Penggantian perumahan &amp; pengobatan 15%${d.includeHousing?'':' (tidak disertakan)'}</td><td class="num">${fmtRp(d.uphHousing)}</td></tr>
+      <tr class="grand"><td>Total Uang Penggantian Hak</td><td class="num">${fmtRp(d.uphTotal)}</td></tr>
+      </table></div>`;
+
+    html += `<div class="result-block"><h3>Total Pembayaran &amp; Pajak</h3>
+      <table class="dc-table"><tr><th>Komponen</th><th style="text-align:right;">Nilai</th></tr>
+      <tr><td>Uang Pesangon</td><td class="num">${fmtRp(d.upAmount)}</td></tr>
+      <tr><td>Uang Penghargaan Masa Kerja</td><td class="num">${fmtRp(d.upmkAmount)}</td></tr>
+      <tr><td>Uang Penggantian Hak</td><td class="num">${fmtRp(d.uphTotal)}</td></tr>
+      <tr class="grand"><td>Total Pembayaran Kompensasi PHK</td><td class="num">${fmtRp(d.totalKompensasi)}</td></tr>
+      ${d.pphCalc.detail.map(x=>`<tr><td>PPh 21 Final lapisan ${fmtRp(x.from)}–${x.to===d.totalKompensasi&&x.rate===0.25?'atas':fmtRp(x.to)} (${fmtPct(x.rate)})</td><td class="num">${fmtRp(x.tax)}</td></tr>`).join('')}
+      <tr class="total"><td>Total PPh 21 Final atas Pesangon (PP No. 68/2009)</td><td class="num">${fmtRp(d.pphCalc.tax)}</td></tr>
+      <tr class="thp"><td>Total Diterima Setelah Pajak</td><td class="num">${fmtRp(d.netAfterTax)}</td></tr>
+      </table>
+      <p class="rb-note">Pajak final berlaku bila kompensasi dibayarkan sekaligus (maksimal dalam 2 tahun kalender). Bila dibayar bertahap melewati tahun kedua, bagian yang dibayar tahun ketiga dst. dikenakan tarif Pasal 17 UU PPh (tidak final).</p>
+      </div>`;
+
+    $('pesangonResults').innerHTML = html;
+    $('pesangonResultsPanel').style.display = '';
+  }
+
+  $('btnHitungPesangon').addEventListener('click', () => {
+    const d = computePesangon();
+    if(!d) return;
+    renderPesangonResults(d);
+    showStatus('pesangonStatus','success','Perhitungan pesangon berhasil.');
+  });
+  $('btnResetPesangon').addEventListener('click', () => {
+    $('tglMulai').value=''; $('tglBerakhir').value=''; $('sisaCuti').value='0'; $('biayaPulang').value='0'; $('includeHousing15').checked=false;
+    chosenPhk = null; $('phkChosenDisplay').innerHTML = '<span class="empty">Belum dipilih — klik tombol untuk memilih alasan PHK</span>';
+    $('pesangonResultsPanel').style.display='none'; $('pesangonStatus').className='status-msg';
+  });
+
+  // ============================================================
+  // MODAL: RUJUKAN REGULASI
+  // ============================================================
+  $('btnShowRegRef').addEventListener('click', () => {
+    $('regModalBody').innerHTML = `
+      <ul style="font-size:12.5px; line-height:1.8; padding-left:20px; margin:0;">
+        <li>${REG.bpjsTK.jht.citation}</li>
+        <li>${REG.bpjsTK.jp.citation}</li>
+        <li>${REG.bpjsTK.jkk.citation}</li>
+        <li>${REG.bpjsTK.jkm.citation}</li>
+        <li>${REG.bpjsTK.jkpNote}</li>
+        <li>${REG.bpjsKesehatan.citation}</li>
+        <li>${REG.ptkp.citation}</li>
+        <li>${REG.ter.citation}</li>
+        <li>${REG.pasal17Citation}</li>
+        <li>${REG.biayaJabatan.citation}</li>
+        <li>${REG.zakat.citation}</li>
+        <li>${REG.pesangonCitation}</li>
+        <li>${REG.pphPesangonCitation}</li>
+        <li>${REG.pphBonusCitation}</li>
+        <li>${REG.pph21DTP2026.citation}</li>
+      </ul>
+      <p style="font-size:11.5px; color:var(--ink-soft); margin-top:14px;">Diperbarui: ${REG.updated}. Bila pemerintah mengubah salah satu tarif/batas di atas, cukup memperbarui blok konfigurasi <code>REG</code> di dalam kode aplikasi ini — seluruh perhitungan pada kedua tab akan otomatis mengikuti.</p>`;
+    $('regModalBackdrop').classList.add('show');
+  });
+  $('btnCloseRegModal').addEventListener('click', () => $('regModalBackdrop').classList.remove('show'));
+  $('btnCloseRegModal2').addEventListener('click', () => $('regModalBackdrop').classList.remove('show'));
+
+  // ============================================================
+  // EXPORT: EXCEL (SheetJS) — lebar kolom auto-fit
+  // ============================================================
+  function autoFitCols(ws, aoa){
+    const widths = [];
+    aoa.forEach(row => {
+      row.forEach((cell, i) => {
+        const len = (cell==null?'':String(cell)).length;
+        widths[i] = Math.max(widths[i]||10, len+2);
+      });
+    });
+    ws['!cols'] = widths.map(w => ({ wch: Math.min(w, 60) }));
+  }
+  function downloadWorkbook(sheets, filename){
+    if(typeof XLSX === 'undefined'){ alert('Pustaka Excel (SheetJS) gagal dimuat dari CDN. Periksa koneksi internet Anda.'); return; }
+    const wb = XLSX.utils.book_new();
+    sheets.forEach(sh => {
+      const ws = XLSX.utils.aoa_to_sheet(sh.rows);
+      autoFitCols(ws, sh.rows);
+      (sh.moneyRefs||[]).forEach(({r,c}) => {
+        const addr = XLSX.utils.encode_cell({ r, c });
+        if(ws[addr] && typeof ws[addr].v === 'number'){ ws[addr].z = '#,##0'; }
+      });
+      XLSX.utils.book_append_sheet(wb, ws, sh.name);
+    });
+    XLSX.writeFile(wb, filename);
+  }
+  // Helper: bangun baris aoa sambil mencatat sel mana yang berisi nominal Rupiah
+  // (kolom mana per baris), supaya bisa diberi format ribuan '#,##0' di Excel
+  // tanpa memformat kolom lain yang bukan uang (mis. bulan, faktor pengali, %).
+  function rowBuilder(){
+    const rows = []; const moneyRefs = [];
+    return {
+      rows, moneyRefs,
+      push(row, moneyCols){
+        const r = rows.length;
+        rows.push(row);
+        (moneyCols||[]).forEach(c => moneyRefs.push({r,c}));
+      }
+    };
+  }
+
+  $('btnExportPayrollXlsx').addEventListener('click', () => {
+    if(!payrollState){ return; }
+    const d = payrollState, s = REG.ptkp[d.status];
+    const b = rowBuilder();
+    const methodLabelXlsx = {gross:'Gross', nett:'Nett', grossup:'Gross-Up'}[d.method];
+    b.push(['PAYROLL SIMULATOR — DETAIL PERHITUNGAN']);
+    b.push(['Diperbarui', REG.updated]);
+    b.push(['Metode Perhitungan Dipilih', methodLabelXlsx]);
+    b.push([]);
+    b.push(['RINGKASAN KOMPONEN UPAH']);
+    b.push(['Komponen','Nominal (Rp)']);
+    b.push(['Gaji Pokok', d.gajiPokok], [1]);
+    d.tunjTetap.items.forEach(i => b.push([i.label+' (Tunjangan Tetap)', i.amt], [1]));
+    d.tunjTidakTetap.items.forEach(i => b.push([i.label+' (Tunjangan Tidak Tetap)', i.amt], [1]));
+    b.push(['Upah Tetap (basis pesangon)', d.upahTetap], [1]);
+    b.push(['Total Penghasilan Bruto Sebulan', d.grossSalary], [1]);
+    b.push([]);
+    b.push(['BPJS KETENAGAKERJAAN','Karyawan','Perusahaan','Total']);
+    b.push(['JHT (5,7%)', d.jhtEmployee, d.jhtEmployer, d.jhtEmployee+d.jhtEmployer], [1,2,3]);
+    b.push(['JP (3%, batas upah '+fmtRp(REG.bpjsTK.jp.wageCap)+')'+(d.includeJP?'':' — tidak diikutkan'), d.jpEmployee, d.jpEmployer, d.jpEmployee+d.jpEmployer], [1,2,3]);
+    b.push(['JKK ('+fmtPct(d.jkkRate)+')', 0, d.jkkEmployer, d.jkkEmployer], [1,2,3]);
+    b.push(['JKM (0,3%)', 0, d.jkmEmployer, d.jkmEmployer], [1,2,3]);
+    b.push(['Total BPJS Ketenagakerjaan', d.jhtEmployee+d.jpEmployee, d.jhtEmployer+d.jpEmployer+d.jkkEmployer+d.jkmEmployer, d.jhtEmployee+d.jpEmployee+d.jhtEmployer+d.jpEmployer+d.jkkEmployer+d.jkmEmployer], [1,2,3]);
+    b.push([]);
+    b.push(['BPJS KESEHATAN','Karyawan (1%)','Perusahaan (4%)','Total (5%)']);
+    b.push(['BPJS Kesehatan (batas upah '+fmtRp(REG.bpjsKesehatan.wageCap)+')', d.bpjsKesEmployee, d.bpjsKesEmployer, d.bpjsKesEmployee+d.bpjsKesEmployer], [1,2,3]);
+    b.push([]);
+    b.push(['PPH PASAL 21']);
+    b.push(['Penghasilan Bruto Sebulan (termasuk premi perusahaan)', d.brutoPph], [1]);
+    b.push(['Status Pajak', s.label]);
+    b.push(['Kategori TER', d.terCat]);
+    b.push(['Tarif TER Bulanan (dasar, sebelum tunjangan gross-up)', fmtPct(d.terRate)]);
+    b.push(['PPh 21 Dasar (metode Gross/Nett)', d.pph21Monthly], [1]);
+    if(d.method==='grossup'){
+      b.push(['Penghasilan Bruto + Tunjangan PPh 21 (basis gross-up)', d.brutoPphGrossUp], [1]);
+      b.push(['Tarif TER Akhir Setelah Gross-Up', fmtPct(d.terRateGrossUp)]);
+      b.push(['Tunjangan PPh 21 (gross-up, iteratif)', d.tunjanganPajak], [1]);
+    }
+    b.push(['PPh 21 '+(d.method==='nett'?'Ditanggung Perusahaan':(d.method==='grossup'?'Dinetralkan lewat Tunjangan Pajak':'Dipotong'))+' Bulan Ini', d.pph21Effective], [1]);
+    b.push(['Estimasi PKP Setahun', d.pkpAnnual], [1]);
+    b.push(['Estimasi Lapisan Tarif Pasal 17', 'Lapisan ke-'+d.layerIdx+' ('+fmtPct(d.layerRate)+')']);
+    b.push([]);
+    b.push(['TAKE HOME PAY (METODE '+methodLabelXlsx.toUpperCase()+')']);
+    b.push(['Total Penghasilan Bruto Sebulan', d.grossSalary], [1]);
+    if(d.method==='nett'){
+      b.push(['Potongan BPJS & PPh 21 (ditanggung penuh perusahaan)', 0], [1]);
+    } else {
+      b.push(['Potongan BPJS Ketenagakerjaan (karyawan)', -(d.jhtEmployee+d.jpEmployee)], [1]);
+      b.push(['Potongan BPJS Kesehatan (karyawan)', -d.bpjsKesEmployee], [1]);
+      b.push(['Potongan PPh 21'+(d.method==='grossup'?' (dinetralkan tunjangan, efek bersih 0)':''), d.method==='grossup'?0:-d.pph21Monthly], [1]);
+    }
+    b.push(['Take Home Pay', d.thp], [1]);
+    b.push([]);
+    b.push(['TOTAL BIAYA PERUSAHAAN (METODE '+methodLabelXlsx.toUpperCase()+')']);
+    b.push(['Gaji Bruto', d.grossSalary], [1]);
+    b.push(['Iuran BPJS Bagian Perusahaan', d.bpjsEmployerTotal], [1]);
+    b.push(['Biaya Tambahan Metode '+methodLabelXlsx, d.companyExtraCost], [1]);
+    b.push(['Total Biaya Perusahaan per Bulan', d.totalCompanyCost], [1]);
+    b.push([]);
+    b.push(['PERBANDINGAN 3 METODE PERHITUNGAN']);
+    b.push(['Metode','Take Home Pay','PPh 21 / Tunjangan Pajak','Total Biaya Perusahaan']);
+    b.push(['Gross'+(d.method==='gross'?' (dipilih)':''), d.methodCompare.gross.thp, d.methodCompare.gross.pajak, d.methodCompare.gross.totalCost], [1,2,3]);
+    b.push(['Nett'+(d.method==='nett'?' (dipilih)':''), d.methodCompare.nett.thp, d.methodCompare.nett.pajak, d.methodCompare.nett.totalCost], [1,2,3]);
+    b.push(['Gross-Up'+(d.method==='grossup'?' (dipilih)':''), d.methodCompare.grossup.thp, d.methodCompare.grossup.pajak, d.methodCompare.grossup.totalCost], [1,2,3]);
+    b.push([]);
+    if(d.dtpResult){
+      const dtp = d.dtpResult;
+      b.push(['INSENTIF PPh 21 DTP 2026 (PMK No. 105/2025)']);
+      b.push(['Status Simulasi', d.dtpResult.eligible ? 'Memenuhi syarat (berdasarkan konfirmasi pengguna)' : 'Belum memenuhi syarat — efek TIDAK diterapkan ke angka di atas']);
+      if(!dtp.eligible){
+        if(!dtp.incomeOk) b.push(['Penyebab', 'Penghasilan bruto tetap & teratur ('+fmtRp(d.upahTetap)+') melebihi batas Rp10.000.000/bulan']);
+        if(!dtp.sectorOk) b.push(['Penyebab', 'Kesesuaian sektor/KLU belum dicentang/diverifikasi']);
+        if(!dtp.npwpOk) b.push(['Penyebab', 'Integrasi NPWP/NIK ke Coretax belum dicentang/diverifikasi']);
+        if(!dtp.noOtherOk) b.push(['Penyebab', 'Konfirmasi tidak menerima insentif DTP lain belum dicentang']);
+      } else {
+        b.push(['PPh 21 Dibayar Tunai ke Karyawan (bukan disetor negara)', dtp.pph21Saved], [1]);
+        b.push([]);
+        b.push(['Komponen','Tanpa Insentif (Metode '+methodLabelXlsx+')','Dengan Insentif DTP']);
+        b.push(['Take Home Pay Karyawan', d.thp, dtp.thpWithDTP], [1,2]);
+        b.push(['Total Biaya Perusahaan', d.totalCompanyCost, dtp.costWithDTP], [1,2]);
+        b.push(['Selisih THP Karyawan (naik)', dtp.employeeGain], [1]);
+        b.push(['Selisih Biaya Perusahaan (hemat)', dtp.companySaving], [1]);
+        if(d.method==='grossup') b.push(['Catatan', 'Metode Gross-Up sudah menetralkan PPh 21 lewat tunjangan internal — tunjangan tersebut jadi tidak diperlukan lagi selama insentif ini berlaku, sebaiknya nonaktifkan salah satu.']);
+        b.push(['Periode Berlaku', REG.pph21DTP2026.periodLabel]);
+        b.push(['Kewajiban Pelaporan', 'SPT Masa PPh 21/26 via e-Bupot 21/26 (kode DTP), paling lambat tanggal 20 bulan berikutnya. Kelalaian lapor 1 Masa Pajak membatalkan insentif untuk seluruh Tahun Pajak 2026.']);
+      }
+      b.push([]);
+    }
+    b.push(['ZAKAT PENGHASILAN']);
+    b.push(['Dasar Zakat (Bruto Sebulan)', d.zakatBase], [1]);
+    b.push(['Nisab Bulanan', REG.zakat.nisabMonthly], [1]);
+    b.push(['Status Nisab', d.zakatWajib?'Wajib Zakat':'Belum Mencapai Nisab']);
+    b.push(['Zakat Penghasilan (2,5%)', d.zakatAmount], [1]);
+    downloadWorkbook([{name:'Payroll Simulator', rows:b.rows, moneyRefs:b.moneyRefs}], 'Payroll_Simulator.xlsx');
+  });
+
+  $('btnExportPesangonXlsx').addEventListener('click', () => {
+    if(!pesangonState) return;
+    const d = pesangonState;
+    const b = rowBuilder();
+    b.push(['PESANGON SIMULATOR — DETAIL PERHITUNGAN']);
+    b.push(['Diperbarui', REG.updated]);
+    b.push([]);
+    b.push(['Alasan PHK', chosenPhk.label]);
+    b.push(['Rujukan', chosenPhk.cite]);
+    b.push(['Masa Kerja', d.mk.label]);
+    b.push(['Upah Basis Pesangon', d.upah], [1]);
+    b.push([]);
+    b.push(['UANG PESANGON']);
+    b.push(['Ketentuan bulan upah (masa kerja)', d.upMonthsBase]);
+    b.push(['Faktor pengali alasan PHK', chosenPhk.pMult]);
+    b.push(['Uang Pesangon', d.upAmount], [1]);
+    b.push([]);
+    b.push(['UANG PENGHARGAAN MASA KERJA (UPMK)']);
+    b.push(['Ketentuan bulan upah (masa kerja)', d.upmkMonthsBase]);
+    b.push(['Faktor pengali alasan PHK', chosenPhk.uMult]);
+    b.push(['UPMK', d.upmkAmount], [1]);
+    b.push([]);
+    b.push(['UANG PENGGANTIAN HAK (UPH)']);
+    b.push(['Cuti tahunan belum diambil ('+d.sisaCuti+' hari)', d.uphCuti], [1]);
+    b.push(['Biaya penggantian ongkos pulang', d.biayaPulang], [1]);
+    b.push(['Penggantian perumahan & pengobatan 15%'+(d.includeHousing?'':' (tidak disertakan)'), d.uphHousing], [1]);
+    b.push(['Total UPH', d.uphTotal], [1]);
+    b.push([]);
+    b.push(['TOTAL & PAJAK']);
+    b.push(['Total Pembayaran Kompensasi PHK', d.totalKompensasi], [1]);
+    d.pphCalc.detail.forEach(x => b.push(['PPh 21 Final lapisan '+fmtPct(x.rate), x.tax], [1]));
+    b.push(['Total PPh 21 Final (PP No. 68/2009)', d.pphCalc.tax], [1]);
+    b.push(['Total Diterima Setelah Pajak', d.netAfterTax], [1]);
+    downloadWorkbook([{name:'Pesangon Simulator', rows:b.rows, moneyRefs:b.moneyRefs}], 'Pesangon_Simulator.xlsx');
+  });
+
+  // ============================================================
+  // EXPORT: PDF (print-based)
+  // ============================================================
+  function buildPrintDoc(title, innerHtml){
+    return `<div class="doc-sheet"><div class="doc-cover-title"><span class="doclabel">Payroll & Pesangon Simulator</span><h1>${escapeHtml(title)}</h1><span class="docsub">Dicetak ${new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</span></div>${innerHtml}</div>`;
+  }
+  $('btnExportPayrollPdf').addEventListener('click', () => {
+    if(!payrollState) return;
+    $('printArea').innerHTML = buildPrintDoc('Hasil Perhitungan Payroll', $('payrollResults').innerHTML);
+    window.print();
+  });
+  $('btnExportPesangonPdf').addEventListener('click', () => {
+    if(!pesangonState) return;
+    $('printArea').innerHTML = buildPrintDoc('Hasil Perhitungan Pesangon', $('pesangonResults').innerHTML);
+    window.print();
+  });
+
+  // ============================================================
+  // TAB 3: PERFORMANCE-TO-PAYOUT BRIDGE
+  // ============================================================
+
+  // ---- KPI dynamic rows ----
+  function addKpiRow(){
+    const wrap = document.createElement('div');
+    wrap.className = 'pf-row';
+    wrap.innerHTML = `
+      <input type="text" class="kpi-name" placeholder="cth. On-Time Delivery">
+      <input type="text" inputmode="numeric" class="kpi-weight fmt-num" placeholder="%">
+      <input type="number" class="kpi-target" placeholder="Target" step="any">
+      <input type="number" class="kpi-actual" placeholder="Aktual" step="any">
+      <select class="kpi-dir"><option value="higher">Higher-better</option><option value="lower">Lower-better</option></select>
+      <input type="text" class="kpi-unit" placeholder="cth. %, Rp, hari">
+      <button type="button" class="tunj-del" title="Hapus">&times;</button>`;
+    wrap.querySelector('.tunj-del').addEventListener('click', () => { wrap.remove(); updateKpiWeightHint(); });
+    wrap.querySelector('.kpi-weight').addEventListener('input', updateKpiWeightHint);
+    $('kpiList').appendChild(wrap);
+    updateKpiWeightHint();
+  }
+  function updateKpiWeightHint(){
+    let total = 0;
+    document.querySelectorAll('#kpiList .kpi-weight').forEach(el => total += (NumFmt.parse(el.value)||0));
+    const hint = $('kpiWeightHint');
+    hint.textContent = 'Total bobot: ' + total.toLocaleString('id-ID') + '%' + (Math.abs(total-100)>0.01 ? ' — sebaiknya 100% (bobot dinormalisasi otomatis saat dihitung)' : ' — sesuai');
+  }
+  $('btnAddKpi').addEventListener('click', addKpiRow);
+  addKpiRow(); addKpiRow();
+
+  function getKpiRows(){
+    const rows = [];
+    document.querySelectorAll('#kpiList .pf-row').forEach(row => {
+      const name = row.querySelector('.kpi-name').value.trim();
+      const weight = NumFmt.parse(row.querySelector('.kpi-weight').value) || 0;
+      const target = parseFloat(row.querySelector('.kpi-target').value);
+      const actual = parseFloat(row.querySelector('.kpi-actual').value);
+      const dir = row.querySelector('.kpi-dir').value;
+      const unit = row.querySelector('.kpi-unit').value.trim();
+      if(name && weight>0 && !isNaN(target) && !isNaN(actual)){
+        let achievement;
+        if(target === 0){ achievement = actual === 0 ? 1 : Infinity; }
+        else { achievement = dir==='higher' ? (actual/target) : (target/actual); }
+        rows.push({name, weight, target, actual, dir, unit, achievement});
+      }
+    });
+    return rows;
+  }
+
+  // ---- OKR dynamic rows (Objective + Key Results) ----
+  function addObjective(){
+    const box = document.createElement('div');
+    box.className = 'okr-obj';
+    box.innerHTML = `
+      <div class="okr-obj-head">
+        <input type="text" class="obj-name" placeholder="Objective: cth. Menjadi produk pilihan utama pelanggan enterprise">
+        <select class="obj-confidence">
+          <option value="0.9">Confidence Tinggi (Hijau)</option>
+          <option value="0.5" selected>Confidence Sedang (Kuning)</option>
+          <option value="0.2">Confidence Rendah (Merah)</option>
+        </select>
+        <button type="button" class="tunj-del" title="Hapus Objective">&times;</button>
+      </div>
+      <div class="kr-row-head"><div>Key Result</div><div>Target</div><div>Aktual</div><div>Capaian</div><div></div></div>
+      <div class="krList"></div>
+      <button type="button" class="btn-add-sm">+ Tambah Key Result</button>`;
+    box.querySelector('.tunj-del').addEventListener('click', () => box.remove());
+    const krList = box.querySelector('.krList');
+    function addKr(){
+      const row = document.createElement('div');
+      row.className = 'kr-row';
+      row.innerHTML = `
+        <input type="text" class="kr-name" placeholder="cth. Skor NPS naik ke 60">
+        <input type="number" class="kr-target" placeholder="Target" step="any">
+        <input type="number" class="kr-actual" placeholder="Aktual" step="any">
+        <span class="kr-achv" style="font-family:var(--font-mono); font-size:12px; text-align:right;">&mdash;</span>
+        <button type="button" class="tunj-del" title="Hapus">&times;</button>`;
+      row.querySelector('.tunj-del').addEventListener('click', () => row.remove());
+      function recalc(){
+        const t = parseFloat(row.querySelector('.kr-target').value);
+        const a = parseFloat(row.querySelector('.kr-actual').value);
+        const span = row.querySelector('.kr-achv');
+        span.textContent = (!isNaN(t) && !isNaN(a) && t!==0) ? fmtPct(a/t) : '—';
+      }
+      row.querySelector('.kr-target').addEventListener('input', recalc);
+      row.querySelector('.kr-actual').addEventListener('input', recalc);
+      krList.appendChild(row);
+    }
+    box.querySelector('.btn-add-sm').addEventListener('click', addKr);
+    addKr();
+    $('okrList').appendChild(box);
+  }
+  $('btnAddObjective').addEventListener('click', addObjective);
+  addObjective();
+
+  function getOkrData(){
+    const objectives = [];
+    document.querySelectorAll('#okrList .okr-obj').forEach(box => {
+      const name = box.querySelector('.obj-name').value.trim() || 'Objective';
+      const confidence = parseFloat(box.querySelector('.obj-confidence').value);
+      const krs = [];
+      box.querySelectorAll('.kr-row').forEach(row => {
+        const krName = row.querySelector('.kr-name').value.trim();
+        const t = parseFloat(row.querySelector('.kr-target').value);
+        const a = parseFloat(row.querySelector('.kr-actual').value);
+        if(krName && !isNaN(t) && !isNaN(a) && t!==0){ krs.push({name:krName, target:t, actual:a, achievement:a/t}); }
+      });
+      if(krs.length>0){ objectives.push({name, confidence, krs}); }
+    });
+    return objectives;
+  }
+
+  // ---- Formula mode toggle ----
+  $('modeBtnLinear').addEventListener('click', () => {
+    $('modeBtnLinear').classList.add('active'); $('modeBtnBand').classList.remove('active');
+    $('linearModeFields').style.display=''; $('bandModeFields').style.display='none';
+  });
+  $('modeBtnBand').addEventListener('click', () => {
+    $('modeBtnBand').classList.add('active'); $('modeBtnLinear').classList.remove('active');
+    $('bandModeFields').style.display=''; $('linearModeFields').style.display='none';
+  });
+  $('includeCompanyMultiplier').addEventListener('change', () => {
+    $('companyMultiplierField').style.display = $('includeCompanyMultiplier').checked ? '' : 'none';
+  });
+  $('targetBonusMode').addEventListener('change', () => {
+    $('targetBonusValueLabel').textContent = $('targetBonusMode').value==='multiplier' ? 'Jumlah Bulan Upah' : 'Nominal Bonus (Rp)';
+  });
+
+  // ---- Band table rows ----
+  function addBandRow(from, to, mult){
+    const row = document.createElement('div');
+    row.className = 'band-row';
+    row.innerHTML = `
+      <input type="text" inputmode="numeric" class="band-from fmt-num" value="${from}">
+      <input type="text" inputmode="numeric" class="band-to fmt-num" value="${to===Infinity?'':to}" placeholder="kosong = tanpa batas atas">
+      <input type="number" class="band-mult" step="0.05" value="${mult}">
+      <button type="button" class="tunj-del" title="Hapus">&times;</button>`;
+    row.querySelector('.tunj-del').addEventListener('click', () => row.remove());
+    $('bandList').appendChild(row);
+    row.querySelectorAll('.fmt-num').forEach(el => NumFmt.formatEl(el));
+  }
+  $('btnAddBand').addEventListener('click', () => addBandRow(120,'',1.5));
+  addBandRow(0,70,0);
+  addBandRow(70,90,0.8);
+  addBandRow(90,110,1.0);
+  addBandRow(110,120,1.2);
+  addBandRow(120,'',1.5);
+
+  function getBandRows(){
+    const rows = [];
+    document.querySelectorAll('#bandList .band-row').forEach(row => {
+      const from = NumFmt.parse(row.querySelector('.band-from').value) || 0;
+      const toRaw = row.querySelector('.band-to').value;
+      const to = toRaw==='' ? Infinity : NumFmt.parse(toRaw);
+      const mult = parseFloat(row.querySelector('.band-mult').value) || 0;
+      rows.push({from, to, mult});
+    });
+    return rows.sort((a,b)=>a.from-b.from);
+  }
+  function bandMultiplier(bands, scorePct){
+    for(const b of bands){ if(scorePct >= b.from && scorePct < b.to) return b.mult; }
+    const last = bands[bands.length-1];
+    if(last && scorePct >= last.from) return last.mult;
+    return 0;
+  }
+
+  let payoutState = null;
+
+  function computePayout(){
+    if(!payrollState){ showStatus('payoutStatus','error','Isi dan hitung dahulu data Tab 1 (Gaji Pokok & Tunjangan Tetap).'); return null; }
+    const kpis = getKpiRows();
+    if(kpis.length===0){ showStatus('payoutStatus','error','Tambahkan minimal 1 KPI dengan bobot, target, dan aktual terisi.'); return null; }
+    const totalWeight = kpis.reduce((s,k)=>s+k.weight,0);
+    const weightedScore = kpis.reduce((s,k)=>{
+      let achv = k.achievement;
+      if(!isFinite(achv)) achv = 3;
+      achv = Math.min(Math.max(achv,0), 3); // clamp 0%-300% per KPI agar stabil saat ditimbang
+      return s + achv * (k.weight/totalWeight);
+    }, 0);
+    const kpiScorePct = weightedScore*100;
+
+    const okr = getOkrData();
+    let allKrAchv = [];
+    okr.forEach(o => o.krs.forEach(k => allKrAchv.push(k.achievement)));
+    const okrScorePct = allKrAchv.length ? (allKrAchv.reduce((s,x)=>s+x,0)/allKrAchv.length*100) : null;
+
+    const mode = $('modeBtnBand').classList.contains('active') ? 'band' : 'linear';
+    let multiplier, formulaDetail;
+    if(mode==='linear'){
+      const floor = NumFmt.parse($('linearFloor').value)||0;
+      const cap = NumFmt.parse($('linearCap').value)||999;
+      multiplier = kpiScorePct < floor ? 0 : Math.min(kpiScorePct, cap)/100;
+      formulaDetail = 'Linear: skor '+fmtPct(kpiScorePct/100)+' '+(kpiScorePct<floor ? '< floor '+floor+'% → multiplier 0×' : '→ multiplier '+multiplier.toFixed(2)+'× (cap '+cap+'%)');
+    } else {
+      const bands = getBandRows();
+      multiplier = bandMultiplier(bands, kpiScorePct);
+      formulaDetail = 'Tabel Pita: skor '+fmtPct(kpiScorePct/100)+' jatuh pada pita dengan multiplier '+multiplier+'×';
+    }
+
+    const includeCompany = $('includeCompanyMultiplier').checked;
+    const companyAchv = includeCompany ? (NumFmt.parse($('companyAchievement').value)||0)/100 : 1;
+
+    const bonusMode = $('targetBonusMode').value;
+    const bonusValue = parseFloat($('targetBonusValue').value) || 0;
+    const targetBonus = bonusMode==='multiplier' ? bonusValue*payrollState.upahTetap : bonusValue;
+
+    const bonusBruto = targetBonus * multiplier * companyAchv;
+
+    // ---- PPh21 atas bonus: metode TER gabungan (berlaku sejak Jan 2024, PP 58/2023 & PMK 168/2023) ----
+    const regBruto = payrollState.brutoPph;
+    const combinedBruto = regBruto + bonusBruto;
+    const terCat = payrollState.terCat;
+    const terRateCombined = bracketRate(REG.ter[terCat], combinedBruto);
+    const pphCombinedMonth = combinedBruto * terRateCombined;
+    const pphRegAlone = regBruto * payrollState.terRate;
+    const pphAttributableToBonus = pphCombinedMonth - pphRegAlone;
+    const bonusNeto = bonusBruto - pphAttributableToBonus;
+
+    // ---- Estimasi rekonsiliasi Masa Pajak Terakhir (Desember, tarif Pasal 17) ----
+    const brutoAnnualWithBonus = payrollState.brutoAnnual + bonusBruto;
+    const biayaJabatanAnnual2 = Math.min(brutoAnnualWithBonus*REG.biayaJabatan.rate, REG.biayaJabatan.maxYearly);
+    const pkpAnnualWithBonus = Math.max(0, brutoAnnualWithBonus - biayaJabatanAnnual2 - payrollState.iuranPensiunAnnual - payrollState.ptkpAnnual);
+    const annualTaxWithBonus = layeredTax(REG.pasal17, pkpAnnualWithBonus).tax;
+    const annualTaxWithoutBonus = layeredTax(REG.pasal17, payrollState.pkpAnnual).tax;
+    const annualIncrementalTax = annualTaxWithBonus - annualTaxWithoutBonus;
+
+    payoutState = {
+      kpis, totalWeight, kpiScorePct, okr, okrScorePct, mode, multiplier, formulaDetail,
+      includeCompany, companyAchv, bonusMode, bonusValue, targetBonus, bonusBruto,
+      regBruto, combinedBruto, terCat, terRateCombined, pphCombinedMonth, pphRegAlone, pphAttributableToBonus, bonusNeto,
+      brutoAnnualWithBonus, pkpAnnualWithBonus, annualTaxWithBonus, annualTaxWithoutBonus, annualIncrementalTax
+    };
+    return payoutState;
+  }
+
+  function renderPayoutResults(d){
+    let html = '';
+    html += `<div class="result-block"><h3>Skor KPI (Menentukan Payout)</h3>
+      <table class="dc-table"><tr><th>KPI</th><th style="text-align:right;">Bobot</th><th style="text-align:right;">Target</th><th style="text-align:right;">Aktual</th><th style="text-align:right;">Capaian</th></tr>
+      ${d.kpis.map(k=>`<tr><td>${escapeHtml(k.name)}${k.unit?' ('+escapeHtml(k.unit)+')':''} <span style="color:var(--ink-soft); font-size:11px;">[${k.dir==='higher'?'higher-better':'lower-better'}]</span></td><td class="num">${(k.weight/d.totalWeight*100).toFixed(1)}%</td><td class="num">${k.target}</td><td class="num">${k.actual}</td><td class="num">${isFinite(k.achievement)?fmtPct(k.achievement):'∞'}</td></tr>`).join('')}
+      <tr class="grand"><td colspan="4">Skor KPI Tertimbang</td><td class="num">${fmtPct(d.kpiScorePct/100)}</td></tr>
+      </table>
+      <p class="rb-note">Capaian tiap KPI dibatasi 0%–300% saat dihitung ke skor tertimbang (untuk menghindari distorsi akibat satu KPI yang jauh melampaui/meleset target).${Math.abs(d.totalWeight-100)>0.01?' Total bobot yang diisi '+d.totalWeight+'%, dinormalisasi otomatis menjadi 100% pada perhitungan ini.':''}</p>
+      </div>`;
+
+    if(d.okrScorePct!==null){
+      html += `<div class="result-block"><h3>Skor OKR (Informasional)</h3>
+        <div class="narr-box"><strong>Tidak memengaruhi payout.</strong> Ditampilkan sebagai indikator ambisi &amp; arah tim, terpisah dari kalkulasi bonus.</div>
+        <table class="dc-table"><tr><th>Objective / Key Result</th><th style="text-align:right;">Target</th><th style="text-align:right;">Aktual</th><th style="text-align:right;">Capaian</th></tr>
+        ${d.okr.map(o=>`<tr class="total"><td colspan="3">${escapeHtml(o.name)} — Confidence ${fmtPct(o.confidence)}</td><td class="num"></td></tr>`+o.krs.map(k=>`<tr><td style="padding-left:20px;">${escapeHtml(k.name)}</td><td class="num">${k.target}</td><td class="num">${k.actual}</td><td class="num">${fmtPct(k.achievement)}</td></tr>`).join('')).join('')}
+        <tr class="grand"><td colspan="3">Rata-rata Skor OKR</td><td class="num">${fmtPct(d.okrScorePct/100)}</td></tr>
+        </table></div>`;
+    }
+
+    html += `<div class="result-block"><h3>Formula Payout</h3>
+      <table class="dc-table"><tr><th>Komponen</th><th style="text-align:right;">Nilai</th></tr>
+      <tr><td>Mode Formula</td><td class="num">${d.mode==='linear'?'Linear Berkelanjutan':'Tabel Pita/Band'}</td></tr>
+      <tr><td>Detail</td><td class="num" style="text-align:right; font-size:11.5px;">${d.formulaDetail}</td></tr>
+      <tr><td>Multiplier dari Skor KPI</td><td class="num">${d.multiplier.toFixed(2)}×</td></tr>
+      <tr><td>Pengali Kinerja Perusahaan${d.includeCompany?'':' (tidak disertakan)'}</td><td class="num">${d.companyAchv.toFixed(2)}×</td></tr>
+      <tr><td>Target Bonus${d.bonusMode==='multiplier'?' ('+d.bonusValue+'× Upah '+fmtRp(payrollState.upahTetap)+')':''}</td><td class="num">${fmtRp(d.targetBonus)}</td></tr>
+      <tr class="grand"><td>Bonus Bruto = Target Bonus × Multiplier KPI × Pengali Perusahaan</td><td class="num">${fmtRp(d.bonusBruto)}</td></tr>
+      </table></div>`;
+
+    html += `<div class="result-block"><h3>PPh 21 atas Bonus (Bulan Pembayaran)</h3>
+      <table class="dc-table"><tr><th>Komponen</th><th style="text-align:right;">Nilai</th></tr>
+      <tr><td>Penghasilan Bruto Reguler Sebulan (Tab 1)</td><td class="num">${fmtRp(d.regBruto)}</td></tr>
+      <tr><td>Bonus Bruto</td><td class="num">${fmtRp(d.bonusBruto)}</td></tr>
+      <tr><td>Total Bruto Bulan Ini (Reguler + Bonus)</td><td class="num">${fmtRp(d.combinedBruto)}</td></tr>
+      <tr><td>Tarif TER Bulanan atas Total Bruto (Kategori ${d.terCat})</td><td class="num">${fmtPct(d.terRateCombined)}</td></tr>
+      <tr><td>PPh 21 Dipotong Bulan Ini (Reguler + Bonus digabung)</td><td class="num">${fmtRp(d.pphCombinedMonth)}</td></tr>
+      <tr><td>PPh 21 seandainya tanpa bonus (Tab 1)</td><td class="num">${fmtRp(d.pphRegAlone)}</td></tr>
+      <tr class="grand"><td>Porsi Pajak Akibat Bonus (selisih)</td><td class="num">${fmtRp(d.pphAttributableToBonus)}</td></tr>
+      <tr class="thp"><td>Bonus Neto Diterima Karyawan</td><td class="num">${fmtRp(d.bonusNeto)}</td></tr>
+      </table>
+      <div class="narr-box"><strong>Metode terkini (berlaku sejak 1 Januari 2024, PP No. 58/2023 &amp; PMK No. 168/2023):</strong> bonus TIDAK lagi dipajaki terpisah dengan metode selisih tahunan di bulan pembayarannya. Bonus digabung ke penghasilan bruto bulan berjalan, lalu dipotong sekali dengan tarif TER yang berlaku atas total bruto tersebut (bisa naik kategori/lapisan TER karena lonjakan bonus). Baris "Porsi Pajak Akibat Bonus" di atas adalah selisih antara pajak gabungan dan pajak seandainya tanpa bonus &mdash; berguna untuk melihat berapa pajak tambahan akibat bonus, meskipun secara administratif pemotongannya dilakukan sekaligus dalam satu tarif TER.</div>
+      </div>`;
+
+    html += `<div class="result-block"><h3>Estimasi Rekonsiliasi Masa Pajak Terakhir (Desember)</h3>
+      <table class="dc-table"><tr><th>Komponen</th><th style="text-align:right;">Nilai</th></tr>
+      <tr><td>Estimasi PKP Setahun tanpa Bonus (Tab 1)</td><td class="num">${fmtRp(payrollState.pkpAnnual)}</td></tr>
+      <tr><td>Estimasi PKP Setahun dengan Bonus Ini Ditambahkan</td><td class="num">${fmtRp(d.pkpAnnualWithBonus)}</td></tr>
+      <tr><td>Estimasi PPh 21 Setahun (Pasal 17) tanpa Bonus</td><td class="num">${fmtRp(d.annualTaxWithoutBonus)}</td></tr>
+      <tr><td>Estimasi PPh 21 Setahun (Pasal 17) dengan Bonus</td><td class="num">${fmtRp(d.annualTaxWithBonus)}</td></tr>
+      <tr class="grand"><td>Estimasi Tambahan Pajak Setahun Akibat Bonus Ini</td><td class="num">${fmtRp(d.annualIncrementalTax)}</td></tr>
+      </table>
+      <p class="rb-note">Ini adalah estimasi rekonsiliasi tahunan (Masa Pajak Terakhir/Desember) sesuai PP No. 58/2023 &mdash; DJP akan menghitung ulang total PPh 21 setahun memakai tarif progresif Pasal 17 dan membandingkannya dengan total TER yang sudah dipotong bulanan sepanjang tahun; selisihnya dipotong/dikembalikan pada gaji Desember. Angka riil dapat berbeda tergantung penghasilan bulan-bulan lain sepanjang tahun berjalan.</p>
+      </div>`;
+
+    $('payoutResults').innerHTML = html;
+    $('payoutResultsPanel').style.display = '';
+  }
+
+  $('btnHitungPayout').addEventListener('click', () => {
+    const d = computePayout();
+    if(!d) return;
+    renderPayoutResults(d);
+    showStatus('payoutStatus','success','Perhitungan payout berhasil.');
+  });
+  $('btnResetPayout').addEventListener('click', () => {
+    $('kpiList').innerHTML=''; addKpiRow(); addKpiRow();
+    $('okrList').innerHTML=''; addObjective();
+    $('targetBonusValue').value='1'; $('targetBonusMode').value='multiplier'; $('targetBonusValueLabel').textContent='Jumlah Bulan Upah';
+    $('includeCompanyMultiplier').checked=false; $('companyMultiplierField').style.display='none'; $('companyAchievement').value='100';
+    $('linearFloor').value='80'; $('linearCap').value='150';
+    ['companyAchievement','linearFloor','linearCap'].forEach(id => NumFmt.formatEl($(id)));
+    $('modeBtnLinear').classList.add('active'); $('modeBtnBand').classList.remove('active');
+    $('linearModeFields').style.display=''; $('bandModeFields').style.display='none';
+    $('payoutResultsPanel').style.display='none'; $('payoutStatus').className='status-msg';
+    payoutState = null;
+  });
+
+  // ---- Export Excel & PDF: Tab 3 ----
+  $('btnExportPayoutXlsx').addEventListener('click', () => {
+    if(!payoutState) return;
+    const d = payoutState;
+    const b = rowBuilder();
+    b.push(['PERFORMANCE-TO-PAYOUT BRIDGE — DETAIL PERHITUNGAN']);
+    b.push(['Diperbarui', REG.updated]);
+    b.push([]);
+    b.push(['KPI (MENENTUKAN PAYOUT)','Bobot','Target','Aktual','Capaian']);
+    d.kpis.forEach(k => b.push([k.name, (k.weight/d.totalWeight*100).toFixed(1)+'%', k.target, k.actual, isFinite(k.achievement)?fmtPct(k.achievement):'tak terhingga']));
+    b.push(['Skor KPI Tertimbang', '', '', '', fmtPct(d.kpiScorePct/100)]);
+    b.push([]);
+    if(d.okrScorePct!==null){
+      b.push(['OKR (INFORMASIONAL, TIDAK MEMENGARUHI PAYOUT)']);
+      d.okr.forEach(o=>{
+        b.push([o.name, 'Confidence', fmtPct(o.confidence)]);
+        o.krs.forEach(k=> b.push(['  '+k.name, k.target, k.actual, fmtPct(k.achievement)]));
+      });
+      b.push(['Rata-rata Skor OKR','','','',fmtPct(d.okrScorePct/100)]);
+      b.push([]);
+    }
+    b.push(['FORMULA PAYOUT']);
+    b.push(['Mode Formula', d.mode==='linear'?'Linear Berkelanjutan':'Tabel Pita/Band']);
+    b.push(['Multiplier dari Skor KPI', d.multiplier]);
+    b.push(['Pengali Kinerja Perusahaan', d.companyAchv]);
+    b.push(['Target Bonus', d.targetBonus], [1]);
+    b.push(['Bonus Bruto', d.bonusBruto], [1]);
+    b.push([]);
+    b.push(['PPH 21 ATAS BONUS (BULAN PEMBAYARAN)']);
+    b.push(['Penghasilan Bruto Reguler Sebulan', d.regBruto], [1]);
+    b.push(['Bonus Bruto', d.bonusBruto], [1]);
+    b.push(['Total Bruto Bulan Ini', d.combinedBruto], [1]);
+    b.push(['Tarif TER atas Total Bruto', fmtPct(d.terRateCombined)]);
+    b.push(['PPh 21 Dipotong Bulan Ini (gabungan)', d.pphCombinedMonth], [1]);
+    b.push(['PPh 21 Seandainya Tanpa Bonus', d.pphRegAlone], [1]);
+    b.push(['Porsi Pajak Akibat Bonus', d.pphAttributableToBonus], [1]);
+    b.push(['Bonus Neto Diterima', d.bonusNeto], [1]);
+    b.push([]);
+    b.push(['ESTIMASI REKONSILIASI MASA PAJAK TERAKHIR (DESEMBER)']);
+    b.push(['Estimasi PPh 21 Setahun tanpa Bonus', d.annualTaxWithoutBonus], [1]);
+    b.push(['Estimasi PPh 21 Setahun dengan Bonus', d.annualTaxWithBonus], [1]);
+    b.push(['Estimasi Tambahan Pajak Setahun Akibat Bonus', d.annualIncrementalTax], [1]);
+    downloadWorkbook([{name:'Performance-Payout', rows:b.rows, moneyRefs:b.moneyRefs}], 'Performance_Payout_Bridge.xlsx');
+  });
+  $('btnExportPayoutPdf').addEventListener('click', () => {
+    if(!payoutState) return;
+    $('printArea').innerHTML = buildPrintDoc('Hasil Perhitungan Performance-to-Payout', $('payoutResults').innerHTML);
+    window.print();
+  });
+
+  // ============================================================
+  // CLOUD SAVE — tombol Simpan/Muat ke Akun dirender oleh shell-widgets.js
+  // ============================================================
+  // Catatan: bagian baris dinamis (tunjangan tetap/tidak tetap, KPI, OKR,
+  // band formula) dibangun langsung ke DOM tanpa array JS di belakangnya dan
+  // tanpa atribut id, sehingga TIDAK tertangkap oleh
+  // CloudSave.collectFormFields() -- harus dibaca & dipulihkan eksplisit
+  // lewat helper di bawah ini.
+  function collectTunjRows(containerId){
+    const rows = [];
+    document.querySelectorAll('#'+containerId+' .tunj-row').forEach(row => {
+      rows.push({ label: row.querySelector('.tunj-label').value, amt: row.querySelector('.tunj-amt').value });
+    });
+    return rows;
+  }
+  function restoreTunjRows(containerId, defLabel, rows){
+    $(containerId).innerHTML = '';
+    if(!rows || !rows.length){ addTunjRow(containerId, defLabel); return; }
+    rows.forEach(r => {
+      addTunjRow(containerId, defLabel);
+      const row = $(containerId).lastElementChild;
+      row.querySelector('.tunj-label').value = r.label || '';
+      row.querySelector('.tunj-amt').value = r.amt || '';
+      NumFmt.formatEl(row.querySelector('.tunj-amt'));
+    });
+  }
+  function collectKpiRowsRaw(){
+    const rows = [];
+    document.querySelectorAll('#kpiList .pf-row').forEach(row => {
+      rows.push({
+        name: row.querySelector('.kpi-name').value,
+        weight: row.querySelector('.kpi-weight').value,
+        target: row.querySelector('.kpi-target').value,
+        actual: row.querySelector('.kpi-actual').value,
+        dir: row.querySelector('.kpi-dir').value,
+        unit: row.querySelector('.kpi-unit').value
+      });
+    });
+    return rows;
+  }
+  function restoreKpiRows(rows){
+    $('kpiList').innerHTML = '';
+    if(!rows || !rows.length){ addKpiRow(); addKpiRow(); return; }
+    rows.forEach(r => {
+      addKpiRow();
+      const row = $('kpiList').lastElementChild;
+      row.querySelector('.kpi-name').value = r.name || '';
+      row.querySelector('.kpi-weight').value = r.weight || '';
+      NumFmt.formatEl(row.querySelector('.kpi-weight'));
+      row.querySelector('.kpi-target').value = r.target || '';
+      row.querySelector('.kpi-actual').value = r.actual || '';
+      row.querySelector('.kpi-dir').value = r.dir || 'higher';
+      row.querySelector('.kpi-unit').value = r.unit || '';
+    });
+    updateKpiWeightHint();
+  }
+  function collectOkrRaw(){
+    const objectives = [];
+    document.querySelectorAll('#okrList .okr-obj').forEach(box => {
+      const krs = [];
+      box.querySelectorAll('.kr-row').forEach(row => {
+        krs.push({ name: row.querySelector('.kr-name').value, target: row.querySelector('.kr-target').value, actual: row.querySelector('.kr-actual').value });
+      });
+      objectives.push({ name: box.querySelector('.obj-name').value, confidence: box.querySelector('.obj-confidence').value, krs });
+    });
+    return objectives;
+  }
+  function restoreOkr(objectives){
+    $('okrList').innerHTML = '';
+    if(!objectives || !objectives.length){ addObjective(); return; }
+    objectives.forEach(obj => {
+      addObjective();
+      const box = $('okrList').lastElementChild;
+      box.querySelector('.obj-name').value = obj.name || '';
+      box.querySelector('.obj-confidence').value = obj.confidence || '0.5';
+      const krList = box.querySelector('.krList');
+      krList.innerHTML = ''; // addObjective() sudah menambah 1 baris KR kosong via addKr() internal; kosongkan lalu bangun ulang lewat klik tombol tambah
+      const addKrBtn = box.querySelector('.btn-add-sm');
+      (obj.krs && obj.krs.length ? obj.krs : [{}]).forEach(kr => {
+        addKrBtn.click();
+        const row = krList.lastElementChild;
+        row.querySelector('.kr-name').value = kr.name || '';
+        row.querySelector('.kr-target').value = kr.target || '';
+        row.querySelector('.kr-actual').value = kr.actual || '';
+      });
+    });
+  }
+  function restoreBandRows(rows){
+    $('bandList').innerHTML = '';
+    if(!rows || !rows.length){
+      addBandRow(0,70,0); addBandRow(70,90,0.8); addBandRow(90,110,1.0); addBandRow(110,120,1.2); addBandRow(120,'',1.5);
+      return;
+    }
+    rows.forEach(r => addBandRow(r.from, r.to===Infinity?'':r.to, r.mult));
+  }
+
+  window.uwkCloudSave = {
+    collect(){
+      return {
+        v: 1,
+        fields: window.CloudSave ? window.CloudSave.collectFormFields() : {},
+        tunjTetap: collectTunjRows('tunjTetapList'),
+        tunjTidakTetap: collectTunjRows('tunjTidakTetapList'),
+        kpiRows: collectKpiRowsRaw(),
+        okrObjectives: collectOkrRaw(),
+        bandRows: getBandRows(),
+        chosenPhkId: chosenPhk ? chosenPhk.id : null,
+        payrollState, pesangonState, payoutState
+      };
+    },
+    apply(state){
+      if(!state) return;
+      if(window.CloudSave && state.fields) window.CloudSave.applyFormFields(state.fields);
+      if(Array.isArray(state.tunjTetap)) restoreTunjRows('tunjTetapList','Tunjangan Jabatan', state.tunjTetap);
+      if(Array.isArray(state.tunjTidakTetap)) restoreTunjRows('tunjTidakTetapList','Tunjangan Kehadiran', state.tunjTidakTetap);
+      if(Array.isArray(state.kpiRows)) restoreKpiRows(state.kpiRows);
+      if(Array.isArray(state.okrObjectives)) restoreOkr(state.okrObjectives);
+      if(Array.isArray(state.bandRows) && state.bandRows.length) restoreBandRows(state.bandRows);
+      if(state.chosenPhkId){
+        chosenPhk = findReasonById(state.chosenPhkId);
+        if(chosenPhk){
+          $('phkChosenDisplay').innerHTML = `<span class="lbl">${escapeHtml(chosenPhk.label)}</span><span class="cite">${escapeHtml(chosenPhk.cite)} &middot; ${chosenPhk.pMult}× Uang Pesangon, ${chosenPhk.uMult}× UPMK${chosenPhk.note?' — '+escapeHtml(chosenPhk.note):''}</span>`;
+        }
+      }
+      if(state.payrollState){
+        payrollState = state.payrollState;
+        renderPayrollResults(payrollState);
+        syncUpahBasis();
+      }
+      if(state.pesangonState){
+        pesangonState = state.pesangonState;
+        renderPesangonResults(pesangonState);
+      }
+      if(state.payoutState){
+        payoutState = state.payoutState;
+        renderPayoutResults(payoutState);
+      }
+    }
+  };
+
+})();
+</script>
+<script src="./Payroll &amp; Pesangon Simulator_files/shell-widgets.js.download"></script>
+
+
+<div class="uwk-float">
+      <span class="uwk-cloud-status" id="uwkCloudStatus" style="display:none;"></span>
+      <button type="button" class="uwk-cloudsave" id="uwkBtnCloudSave" style="" title="Simpan progress &amp; data Anda di tool ini ke akun, supaya bisa dilanjutkan dari perangkat mana saja.">☁ Simpan ke Akun</button>
+      <button type="button" class="uwk-cloudsave" id="uwkBtnCloudLoad" style="" title="Muat kembali data yang pernah Anda simpan sebelumnya di tool ini.">☁ Muat dari Akun</button>
+      <a class="uwk-apikey-help" id="uwkApikeyHelp" href="https://www.uwongke.com/panduan-api-key.html" target="_blank" rel="noopener noreferrer" title="Panduan langkah demi langkah mendapatkan API key gratis untuk fitur AI di tool ini.">🔑 Cara Dapat API Key</a>
+      <button type="button" class="uwk-konsultasi" id="uwkBtnKonsultasi" title="Hubungi kami langsung kalau butuh bantuan konsultasi HR lebih lanjut.">✉ Butuh Konsultasi Lebih Lanjut?</button>
+      <button type="button" class="uwk-apresiasi" id="uwkBtnApresiasi" title="Semua tools ini gratis dipakai. Kalau bermanfaat, dukungan Anda sangat berarti.">★ Berikan Apresiasi</button>
+      <a class="uwk-back" id="uwkBackDashboard" href="https://www.uwongke.com/dashboard.html" title="Kembali ke halaman daftar semua tools.">← Kembali ke Dashboard</a>
+    </div><div class="uwk-modal-backdrop" id="uwkApresiasiModal">
+      <div class="uwk-modal-box">
+        <h3>Berikan Apresiasi</h3>
+        <p id="uwkApresiasiNote">Semua tools ini gratis dipakai.</p>
+        <div class="uwk-apr-links" id="uwkApresiasiLinks"></div>
+        <div class="uwk-mt-section" id="uwkMtSection">
+          <p class="uwk-mt-label" id="uwkMtLabel">Atau bayar langsung (transfer bank, e-wallet, QRIS, kartu):</p>
+          <div class="uwk-mt-presets" id="uwkMtPresets"></div>
+          <input type="text" inputmode="numeric" class="uwk-mt-amount" id="uwkMtAmount" placeholder="atau isi nominal sendiri (Rp)">
+          <p class="uwk-mt-hint" id="uwkMtHint">Minimal Rp10.000. Diproses lewat Midtrans (resmi &amp; aman).</p>
+          <button type="button" class="uwk-mt-pay" id="uwkMtPay">Berikan Apresiasi</button>
+          <div class="uwk-mt-status" id="uwkMtStatus"></div>
+        </div>
+        <button type="button" class="uwk-modal-close" id="uwkBtnCloseApresiasi">Tutup</button>
+      </div>
+    </div><div class="uwk-modal-backdrop" id="uwkKonsultasiModal">
+      <div class="uwk-modal-box">
+        <h3>Butuh Konsultasi Lebih Lanjut?</h3>
+        <p id="uwkKonsultasiMsg">Silakan hubungi kami lewat email berikut untuk kebutuhan konsultasi HR Anda.</p>
+        <div class="uwk-konsultasi-email">
+          <span id="uwkKonsultasiEmailText">memuat…</span>
+          <button type="button" class="uwk-copy-btn" id="uwkBtnCopyEmail">Salin</button>
+        </div>
+        <a class="uwk-mailto-btn" id="uwkBtnMailto" href="https://www.uwongke.com/Payroll_Pesangon_Simulator.html#" target="_blank" rel="noopener noreferrer">✉ Buka Aplikasi Email</a>
+        <button type="button" class="uwk-modal-close" id="uwkBtnCloseKonsultasi">Tutup</button>
+      </div>
+    </div><div class="uwk-modal-backdrop" id="uwkByokModal">
+      <div class="uwk-modal-box">
+        <h3>Satu Hal Sebelum Mulai…</h3>
+        <div class="uwk-byok-body">
+          <p>Fitur AI di tools ini pakai <strong>API key Anda sendiri</strong> (BYOK — Bring Your Own Key), bukan dari kami. Ini supaya biaya pemakaian AI transparan &amp; langsung ke provider aslinya, dan supaya tools ini bisa terus gratis dipakai.</p>
+          <p>Kabar baiknya: Google Gemini menyediakan API key gratis tanpa kartu kredit, prosesnya sekitar 2 menit. Setelah Anda simpan satu key (centang "ingat"), key itu otomatis ikut terpakai di seluruh tools — tidak perlu isi ulang tiap buka tool lain.</p>
+        </div>
+        <div class="uwk-byok-actions">
+          <button type="button" class="uwk-byok-secondary" id="uwkBtnByokLater">Nanti Saja</button>
+          <a class="uwk-byok-primary" href="https://www.uwongke.com/panduan-api-key.html" id="uwkBtnByokGuide" target="_blank" rel="noopener noreferrer">Lihat Panduan</a>
+        </div>
+      </div>
+    </div></body></html>

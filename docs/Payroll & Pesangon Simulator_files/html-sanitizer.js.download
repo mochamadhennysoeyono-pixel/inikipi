@@ -1,0 +1,78 @@
+/*
+ * ============================================================
+ * HTML SANITIZER — util bersama (whitelist tag, tanpa dependency)
+ * ============================================================
+ * Dipakai untuk membersihkan HTML yang disimpan lewat WYSIWYG editor
+ * admin.html (mis. site_settings.apresiasi_narasi) sebelum dirender lewat
+ * innerHTML di dashboard.html / shell-widgets.js.
+ *
+ * KENAPA INI PENTING: apa pun yang tersimpan di site_settings dirender
+ * innerHTML APA ADANYA ke SEMUA pengunjung situs (dashboard + 25+ tool
+ * lewat shell-widgets.js). Kalau isinya sempat mengandung tag berbahaya
+ * (mis. <script>, <img onerror=...>, <a href="javascript:...">) --
+ * baik karena akun admin disalahgunakan, salah tempel dari sumber lain,
+ * atau bug lain di masa depan -- itu akan jadi stored XSS yang jalan di
+ * browser SETIAP pengunjung. Sanitasi dijalankan di DUA titik (saat admin
+ * menyimpan DAN saat dirender ke pengunjung) sebagai pertahanan berlapis --
+ * titik render adalah yang paling penting karena itu satu-satunya kontrol
+ * yang tidak bisa dilewati oleh cara data itu sampai ke database.
+ *
+ * PENDEKATAN: parse HTML lewat elemen <template> (kontennya inert -- tidak
+ * dirender, gambar/skrip tidak dieksekusi/dimuat selama proses ini), lalu
+ * buang semua tag & atribut yang tidak ada di whitelist secara rekursif.
+ * ============================================================
+ */
+(function(global){
+  // Daftar ini mengikuti persis tag yang bisa dihasilkan toolbar WYSIWYG di
+  // admin.html (bold/italic/underline/list/blockquote/paragraf/link), plus
+  // beberapa tag pembungkus aman (span/div) yang lazim muncul dari
+  // contenteditable browser -- BUKAN daftar umum, sengaja seketat mungkin.
+  const ALLOWED_TAGS = new Set(['B','STRONG','I','EM','U','P','BR','UL','OL','LI','SPAN','DIV','A','BLOCKQUOTE']);
+  const ALLOWED_ATTRS = { A: ['href'] };
+  const SAFE_URL_RE = /^(https?:|mailto:)/i;
+
+  // Memproses SATU node terhadap parent-nya saat ini. PENTING: kalau node
+  // ini tag yang tidak diizinkan (mis. <svg>), anak-anaknya di-unwrap
+  // (dipindah keluar ke `parent`) SATU PER SATU dan setiap anak yang baru
+  // dipindah itu langsung diproses ULANG lewat processNode() -- supaya tag
+  // berbahaya yang bersarang di dalam tag lain yang juga dibuang (mis.
+  // <svg><script>...</script></svg>) tetap tertangkap, bukan lolos begitu
+  // saja karena sudah "keluar" dari posisi yang sedang diperiksa.
+  function processNode(node, parent){
+    if(node.nodeType === 1 /* ELEMENT_NODE */){
+      const tag = node.tagName;
+      if(!ALLOWED_TAGS.has(tag)){
+        const kids = Array.from(node.childNodes);
+        for(const k of kids){
+          parent.insertBefore(k, node);
+          processNode(k, parent);
+        }
+        parent.removeChild(node);
+        return;
+      }
+      const allowedAttrs = ALLOWED_ATTRS[tag] || [];
+      Array.from(node.attributes).forEach(attr => {
+        if(!allowedAttrs.includes(attr.name.toLowerCase())) node.removeAttribute(attr.name);
+      });
+      if(tag === 'A'){
+        const href = (node.getAttribute('href') || '').trim();
+        if(!SAFE_URL_RE.test(href)){
+          node.removeAttribute('href');
+        }else{
+          node.setAttribute('target', '_blank');
+          node.setAttribute('rel', 'noopener noreferrer');
+        }
+      }
+      Array.from(node.childNodes).forEach(k => processNode(k, node));
+    }else if(node.nodeType !== 3 /* TEXT_NODE */){
+      parent.removeChild(node); // buang comment node & lainnya
+    }
+  }
+
+  global.sanitizeHtml = function(dirtyHtml){
+    const template = document.createElement('template');
+    template.innerHTML = String(dirtyHtml == null ? '' : dirtyHtml);
+    Array.from(template.content.childNodes).forEach(k => processNode(k, template.content));
+    return template.innerHTML;
+  };
+})(window);

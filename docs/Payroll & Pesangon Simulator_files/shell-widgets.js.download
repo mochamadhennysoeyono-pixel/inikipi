@@ -1,0 +1,706 @@
+/*
+ * ============================================================
+ * SHELL WIDGETS — tombol "Kembali ke Dashboard" & "Berikan Apresiasi"
+ * ============================================================
+ * Dimuat di tiap 25 aplikasi tool lewat satu baris:
+ *   <script src="shell-widgets.js"></script>
+ * Sengaja dibuat sebagai floating widget (posisi fixed, tidak
+ * disisipkan ke dalam header/body masing-masing halaman) supaya
+ * TIDAK bentrok dengan struktur/CSS unik tiap aplikasi.
+ *
+ * Skrip ini mandiri: kalau config.js atau supabase-js belum
+ * dimuat oleh halaman induknya, skrip ini akan memuatnya sendiri.
+ * Narasi tombol Apresiasi diambil dari tabel site_settings
+ * (bisa diubah admin lewat admin.html tanpa perlu deploy ulang),
+ * dengan fallback ke APRESIASI_CONFIG.note di config.js bila
+ * gagal diambil (mis. offline).
+ * ============================================================
+ */
+(function(){
+
+  function loadScript(src){
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => resolve(src);
+      s.onerror = () => reject(new Error('Gagal memuat: ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  function escapeHtml(s){
+    return (s==null?'':String(s)).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // Teks tooltip default -- dipakai langsung supaya tooltip tetap muncul
+  // walau site_settings belum sempat/gagal dimuat (mis. offline). Admin bisa
+  // menimpa teks ini lewat admin.html -> Pengaturan Situs (site_settings
+  // key yang sama, lihat applyTooltips() di bawah).
+  const DEFAULT_TOOLTIPS = {
+    tooltip_cloud_save: 'Simpan progress & data Anda di tool ini ke akun, supaya bisa dilanjutkan dari perangkat mana saja.',
+    tooltip_cloud_load: 'Muat kembali data yang pernah Anda simpan sebelumnya di tool ini.',
+    tooltip_apikey_help: 'Panduan langkah demi langkah mendapatkan API key gratis untuk fitur AI di tool ini.',
+    tooltip_konsultasi: 'Hubungi kami langsung kalau butuh bantuan konsultasi HR lebih lanjut.',
+    tooltip_apresiasi: 'Semua tools ini gratis dipakai. Kalau bermanfaat, dukungan Anda sangat berarti.',
+    tooltip_back_dashboard: 'Kembali ke halaman daftar semua tools.',
+  };
+
+  const STYLE = `
+    .uwk-float{ position:fixed; bottom:18px; right:18px; z-index:99999; display:flex; flex-direction:column; gap:8px; align-items:flex-end; font-family:'IBM Plex Sans', system-ui, sans-serif; }
+    .uwk-float a, .uwk-float button{ font-family:inherit; font-size:12.5px; font-weight:600; border:none; border-radius:20px; padding:10px 16px; cursor:pointer; text-decoration:none; box-shadow:0 4px 14px rgba(22,35,59,.22); display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+    .uwk-float .uwk-back{ background:#16233B; color:#F6F3EC; }
+    .uwk-float .uwk-back:hover{ background:#243350; }
+    .uwk-float .uwk-apresiasi{ background:#A47C3B; color:#fff; }
+    .uwk-float .uwk-apresiasi:hover{ background:#7C5E2A; }
+    .uwk-float .uwk-apikey-help{ background:#fff; color:#16233B; border:1px solid #DCD5C5 !important; }
+    .uwk-float .uwk-apikey-help:hover{ border-color:#A47C3B !important; color:#7C5E2A; }
+    .uwk-float .uwk-konsultasi{ background:#2E5A8C; color:#fff; }
+    .uwk-float .uwk-konsultasi:hover{ background:#1F3E63; }
+    .uwk-modal-backdrop{ display:none; position:fixed; inset:0; background:rgba(22,35,59,.55); z-index:100000; align-items:center; justify-content:center; padding:20px; }
+    .uwk-modal-backdrop.show{ display:flex; }
+    .uwk-modal-box{ background:#fff; border-radius:12px; max-width:400px; width:100%; box-shadow:0 20px 60px rgba(22,35,59,.3); padding:26px; text-align:center; font-family:'IBM Plex Sans', system-ui, sans-serif; color:#16233B; }
+    .uwk-modal-box h3{ font-family:'Fraunces', serif; font-size:18px; margin:0 0 10px; font-weight:600; }
+    .uwk-modal-box p{ font-size:12.5px; color:#4A5670; line-height:1.6; margin:0 0 16px; }
+    .uwk-modal-box #uwkApresiasiNote{ text-align:left; }
+    .uwk-modal-box #uwkApresiasiNote p{ margin:0 0 10px; }
+    .uwk-modal-box #uwkApresiasiNote p:last-child{ margin-bottom:0; }
+    .uwk-modal-box #uwkApresiasiNote strong{ color:#7C5E2A; }
+    .uwk-modal-box #uwkApresiasiNote em{ color:#4A5670; }
+    .uwk-modal-box #uwkApresiasiNote a{ color:#7C5E2A; text-decoration:underline; }
+    .uwk-modal-box #uwkApresiasiNote ul, .uwk-modal-box #uwkApresiasiNote ol{ margin:0 0 12px; padding-left:20px; text-align:left; }
+    .uwk-modal-box #uwkApresiasiNote blockquote{ margin:0 0 12px; padding:2px 0 2px 12px; border-left:3px solid #A47C3B; font-style:italic; text-align:left; }
+    .uwk-apr-links{ display:flex; flex-direction:column; gap:10px; }
+    .uwk-apr-links a, .uwk-apr-links img{ display:block; }
+    .uwk-apr-btn{ background:#F1E6CF; border:1px solid #A47C3B; color:#7C5E2A; border-radius:8px; padding:10px; font-weight:600; font-size:13px; text-decoration:none; }
+    .uwk-apr-btn:hover{ background:#A47C3B; color:#fff; }
+    .uwk-modal-close{ margin-top:14px; background:none; border:none; color:#4A5670; font-size:12px; cursor:pointer; text-decoration:underline; padding:0; }
+    @media (max-width:480px){ .uwk-float{ bottom:12px; right:12px; } .uwk-float a, .uwk-float button{ padding:9px 13px; font-size:11.5px; } }
+    .uwk-modal-box .uwk-konsultasi-email{ display:flex; align-items:center; gap:8px; background:#F6F3EC; border:1px solid #DCD5C5; border-radius:8px; padding:9px 12px; margin-bottom:14px; }
+    .uwk-modal-box .uwk-konsultasi-email span{ flex:1; text-align:left; font-size:12.5px; color:#16233B; font-family:'IBM Plex Mono', monospace; word-break:break-all; }
+    .uwk-modal-box .uwk-copy-btn{ background:#fff; border:1px solid #DCD5C5; color:#16233B; border-radius:6px; padding:6px 10px; font-size:11.5px; font-weight:600; cursor:pointer; flex:none; }
+    .uwk-modal-box .uwk-copy-btn:hover{ border-color:#A47C3B; color:#7C5E2A; }
+    .uwk-modal-box .uwk-mailto-btn{ display:block; background:#2E5A8C; color:#fff; border-radius:8px; padding:11px; font-weight:600; font-size:13.5px; text-decoration:none; }
+    .uwk-modal-box .uwk-mailto-btn:hover{ background:#1F3E63; }
+    .uwk-modal-box .uwk-byok-body{ text-align:left; }
+    .uwk-modal-box .uwk-byok-body p{ margin:0 0 10px; text-align:left; }
+    .uwk-modal-box .uwk-byok-actions{ display:flex; gap:10px; margin-top:6px; }
+    .uwk-modal-box .uwk-byok-actions a, .uwk-modal-box .uwk-byok-actions button{ flex:1; border-radius:8px; padding:10px; font-weight:600; font-size:13px; cursor:pointer; text-decoration:none; text-align:center; border:none; }
+    .uwk-modal-box .uwk-byok-primary{ background:#A47C3B; color:#fff; }
+    .uwk-modal-box .uwk-byok-primary:hover{ background:#7C5E2A; }
+    .uwk-modal-box .uwk-byok-secondary{ background:#F6F3EC; color:#16233B; border:1px solid #DCD5C5 !important; }
+    .uwk-modal-box .uwk-byok-secondary:hover{ border-color:#A47C3B !important; }
+    .uwk-mt-section{ margin-top:14px; padding-top:14px; border-top:1px dashed #DCD5C5; text-align:left; }
+    .uwk-mt-label{ font-size:12px; font-weight:600; color:#16233B; margin:0 0 8px; }
+    .uwk-mt-presets{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+    .uwk-mt-preset{ flex:1; min-width:70px; background:#F6F3EC; border:1px solid #DCD5C5; color:#16233B; border-radius:6px; padding:8px 6px; font-size:12px; font-weight:600; cursor:pointer; }
+    .uwk-mt-preset.active{ background:#A47C3B; border-color:#A47C3B; color:#fff; }
+    .uwk-mt-amount{ width:100%; box-sizing:border-box; padding:9px 10px; border:1px solid #DCD5C5; border-radius:6px; font-size:13px; margin-bottom:8px; font-family:inherit; }
+    .uwk-mt-amount:focus{ outline:none; border-color:#A47C3B; }
+    .uwk-mt-hint{ font-size:10.5px; color:#4A5670; margin:0 0 10px; }
+    .uwk-mt-pay{ width:100%; background:#2E5A8C; color:#fff; border:none; border-radius:8px; padding:11px; font-weight:600; font-size:13.5px; cursor:pointer; }
+    .uwk-mt-pay:hover{ background:#1F3E63; }
+    .uwk-mt-pay:disabled{ opacity:.6; cursor:not-allowed; }
+    .uwk-mt-status{ font-size:11.5px; margin-top:8px; text-align:center; min-height:14px; }
+    .uwk-mt-status.success{ color:#3F6C4B; }
+    .uwk-mt-status.pending{ color:#A47C3B; }
+    .uwk-mt-status.error{ color:#8C3B2E; }
+    .uwk-float .uwk-cloudsave{ background:#fff; color:#16233B; border:1px solid #DCD5C5 !important; }
+    .uwk-float .uwk-cloudsave:hover{ border-color:#A47C3B !important; color:#7C5E2A; }
+    .uwk-float .uwk-cloudsave:disabled{ opacity:.6; cursor:not-allowed; }
+    .uwk-cloud-status{ font-size:10.5px; color:#4A5670; background:#fff; border:1px solid #DCD5C5; border-radius:14px; padding:6px 12px; box-shadow:0 4px 14px rgba(22,35,59,.14); max-width:220px; text-align:right; align-self:flex-end; }
+    .uwk-cloud-status.error{ color:#8C3B2E; border-color:#8C3B2E; }
+    .uwk-cloud-status.success{ color:#3F6C4B; border-color:#3F6C4B; }
+  `;
+
+  function injectStyle(){
+    const el = document.createElement('style');
+    el.textContent = STYLE;
+    document.head.appendChild(el);
+  }
+
+  function injectWidgets(){
+    const float = document.createElement('div');
+    float.className = 'uwk-float';
+    float.innerHTML = `
+      <span class="uwk-cloud-status" id="uwkCloudStatus" style="display:none;"></span>
+      <button type="button" class="uwk-cloudsave" id="uwkBtnCloudSave" style="display:none;" title="${escapeHtml(DEFAULT_TOOLTIPS.tooltip_cloud_save)}">&#9729; Simpan ke Akun</button>
+      <button type="button" class="uwk-cloudsave" id="uwkBtnCloudLoad" style="display:none;" title="${escapeHtml(DEFAULT_TOOLTIPS.tooltip_cloud_load)}">&#9729; Muat dari Akun</button>
+      <a class="uwk-apikey-help" id="uwkApikeyHelp" href="panduan-api-key.html" target="_blank" rel="noopener noreferrer" title="${escapeHtml(DEFAULT_TOOLTIPS.tooltip_apikey_help)}">&#128273; Cara Dapat API Key</a>
+      <button type="button" class="uwk-konsultasi" id="uwkBtnKonsultasi" title="${escapeHtml(DEFAULT_TOOLTIPS.tooltip_konsultasi)}">&#9993; Butuh Konsultasi Lebih Lanjut?</button>
+      <button type="button" class="uwk-apresiasi" id="uwkBtnApresiasi" title="${escapeHtml(DEFAULT_TOOLTIPS.tooltip_apresiasi)}">&#9733; Berikan Apresiasi</button>
+      <a class="uwk-back" id="uwkBackDashboard" href="dashboard.html" title="${escapeHtml(DEFAULT_TOOLTIPS.tooltip_back_dashboard)}">&larr; Kembali ke Dashboard</a>
+    `;
+    document.body.appendChild(float);
+    initCloudSaveWidget();
+    applyTooltips();
+
+    const modal = document.createElement('div');
+    modal.className = 'uwk-modal-backdrop';
+    modal.id = 'uwkApresiasiModal';
+    modal.innerHTML = `
+      <div class="uwk-modal-box">
+        <h3>Berikan Apresiasi</h3>
+        <p id="uwkApresiasiNote">Semua tools ini gratis dipakai.</p>
+        <div class="uwk-apr-links" id="uwkApresiasiLinks"></div>
+        <div class="uwk-mt-section" id="uwkMtSection">
+          <p class="uwk-mt-label" id="uwkMtLabel">Atau bayar langsung (transfer bank, e-wallet, QRIS, kartu):</p>
+          <div class="uwk-mt-presets" id="uwkMtPresets"></div>
+          <input type="text" inputmode="numeric" class="uwk-mt-amount" id="uwkMtAmount" placeholder="atau isi nominal sendiri (Rp)">
+          <p class="uwk-mt-hint" id="uwkMtHint">Minimal Rp10.000. Diproses lewat Midtrans (resmi &amp; aman).</p>
+          <button type="button" class="uwk-mt-pay" id="uwkMtPay">Berikan Apresiasi</button>
+          <div class="uwk-mt-status" id="uwkMtStatus"></div>
+        </div>
+        <button type="button" class="uwk-modal-close" id="uwkBtnCloseApresiasi">Tutup</button>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const konsultasiModal = document.createElement('div');
+    konsultasiModal.className = 'uwk-modal-backdrop';
+    konsultasiModal.id = 'uwkKonsultasiModal';
+    konsultasiModal.innerHTML = `
+      <div class="uwk-modal-box">
+        <h3>Butuh Konsultasi Lebih Lanjut?</h3>
+        <p id="uwkKonsultasiMsg">Silakan hubungi kami lewat email berikut untuk kebutuhan konsultasi HR Anda.</p>
+        <div class="uwk-konsultasi-email">
+          <span id="uwkKonsultasiEmailText">memuat&hellip;</span>
+          <button type="button" class="uwk-copy-btn" id="uwkBtnCopyEmail">Salin</button>
+        </div>
+        <a class="uwk-mailto-btn" id="uwkBtnMailto" href="#" target="_blank" rel="noopener noreferrer">&#9993; Buka Aplikasi Email</a>
+        <button type="button" class="uwk-modal-close" id="uwkBtnCloseKonsultasi">Tutup</button>
+      </div>
+    `;
+    document.body.appendChild(konsultasiModal);
+
+    const byokModal = document.createElement('div');
+    byokModal.className = 'uwk-modal-backdrop';
+    byokModal.id = 'uwkByokModal';
+    byokModal.innerHTML = `
+      <div class="uwk-modal-box">
+        <h3>Satu Hal Sebelum Mulai&hellip;</h3>
+        <div class="uwk-byok-body">
+          <p>Fitur AI di tools ini pakai <strong>API key Anda sendiri</strong> (BYOK &mdash; Bring Your Own Key), bukan dari kami. Ini supaya biaya pemakaian AI transparan &amp; langsung ke provider aslinya, dan supaya tools ini bisa terus gratis dipakai.</p>
+          <p>Kabar baiknya: Google Gemini menyediakan API key gratis tanpa kartu kredit, prosesnya sekitar 2 menit. Setelah Anda simpan satu key (centang "ingat"), key itu otomatis ikut terpakai di seluruh tools &mdash; tidak perlu isi ulang tiap buka tool lain.</p>
+        </div>
+        <div class="uwk-byok-actions">
+          <button type="button" class="uwk-byok-secondary" id="uwkBtnByokLater">Nanti Saja</button>
+          <a class="uwk-byok-primary" href="panduan-api-key.html" id="uwkBtnByokGuide" target="_blank" rel="noopener noreferrer">Lihat Panduan</a>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(byokModal);
+    document.getElementById('uwkBtnByokLater').addEventListener('click', dismissByokIntro);
+    document.getElementById('uwkBtnByokGuide').addEventListener('click', dismissByokIntro);
+    byokModal.addEventListener('click', (e) => { if(e.target === byokModal) dismissByokIntro(); });
+    maybeShowByokIntro();
+
+    document.getElementById('uwkBtnApresiasi').addEventListener('click', openApresiasiModal);
+    document.getElementById('uwkBtnCloseApresiasi').addEventListener('click', closeApresiasiModal);
+    modal.addEventListener('click', (e) => { if(e.target === modal) closeApresiasiModal(); });
+
+    document.getElementById('uwkMtAmount').addEventListener('input', (e) => formatMtAmountInput(e.target));
+    document.getElementById('uwkMtPay').addEventListener('click', handleMidtransPay);
+
+    document.getElementById('uwkBtnKonsultasi').addEventListener('click', handleKonsultasiClick);
+    document.getElementById('uwkBtnCloseKonsultasi').addEventListener('click', closeKonsultasiModal);
+    konsultasiModal.addEventListener('click', (e) => { if(e.target === konsultasiModal) closeKonsultasiModal(); });
+    document.getElementById('uwkBtnCopyEmail').addEventListener('click', copyKonsultasiEmail);
+  }
+
+  // ============================================================
+  // CLOUD SAVE — tombol "Simpan ke Akun" / "Muat dari Akun" bersama
+  // ============================================================
+  // Tombol ini HANYA muncul kalau halaman tool yang memuat shell-widgets.js
+  // ini sudah mendaftarkan window.uwkCloudSave = { collect: fn, apply: fn }
+  // di script-nya sendiri SEBELUM shell-widgets.js ini dimuat (konvensi:
+  // shell-widgets.js selalu di-include paling akhir di body). "collect"
+  // mengembalikan objek state tool tsb yang mau disimpan; "apply" menerima
+  // objek itu kembali untuk memulihkan tampilan. Nama tool_file diambil
+  // otomatis dari nama file halaman saat ini -- tidak perlu didaftarkan
+  // manual per tool, supaya tidak ada typo/mismatch nama file.
+  function currentToolFile(){
+    const path = (window.location && window.location.pathname) || '';
+    return path.split('/').pop() || 'unknown';
+  }
+
+  function setCloudStatus(msg, kind){
+    const el = document.getElementById('uwkCloudStatus');
+    if(!el) return;
+    if(!msg){ el.style.display = 'none'; return; }
+    el.textContent = msg;
+    el.className = 'uwk-cloud-status' + (kind ? ' ' + kind : '');
+    el.style.display = 'block';
+  }
+
+  async function initCloudSaveWidget(){
+    if(!window.uwkCloudSave || typeof window.uwkCloudSave.collect !== 'function' || typeof window.uwkCloudSave.apply !== 'function') return;
+    const btnSave = document.getElementById('uwkBtnCloudSave');
+    const btnLoad = document.getElementById('uwkBtnCloudLoad');
+    if(!btnSave || !btnLoad) return;
+    btnSave.style.display = '';
+    btnLoad.style.display = '';
+
+    btnSave.addEventListener('click', async () => {
+      await window.__uwkSupabaseReady;
+      if(!window.CloudSave){ setCloudStatus('Fitur cloud save belum siap, coba lagi sesaat.', 'error'); return; }
+      const original = btnSave.textContent;
+      btnSave.disabled = true; btnSave.textContent = 'Menyimpan…';
+      try{
+        if(!(await window.CloudSave.isLoggedIn())){ setCloudStatus('Login dulu untuk menyimpan ke akun.', 'error'); return; }
+        const data = window.uwkCloudSave.collect();
+        const r = await window.CloudSave.save(currentToolFile(), data);
+        setCloudStatus(r.ok ? 'Tersimpan barusan.' : 'Gagal menyimpan: ' + (r.reason || 'kesalahan tidak diketahui'), r.ok ? 'success' : 'error');
+      }catch(e){
+        setCloudStatus('Gagal menyimpan: ' + ((e && e.message) || 'kesalahan tidak diketahui'), 'error');
+      }finally{
+        btnSave.disabled = false; btnSave.textContent = original;
+      }
+    });
+
+    btnLoad.addEventListener('click', async () => {
+      await window.__uwkSupabaseReady;
+      if(!window.CloudSave){ setCloudStatus('Fitur cloud save belum siap, coba lagi sesaat.', 'error'); return; }
+      const original = btnLoad.textContent;
+      btnLoad.disabled = true; btnLoad.textContent = 'Memuat…';
+      try{
+        if(!(await window.CloudSave.isLoggedIn())){ setCloudStatus('Login dulu untuk memuat dari akun.', 'error'); return; }
+        const r = await window.CloudSave.load(currentToolFile());
+        if(!r.ok){ setCloudStatus('Gagal memuat: ' + (r.reason || 'kesalahan tidak diketahui'), 'error'); return; }
+        if(!r.data){ setCloudStatus('Belum ada yang tersimpan untuk tool ini.', 'error'); return; }
+        if(!confirm('Ini akan menimpa data yang sedang Anda kerjakan dengan versi tersimpan terakhir. Lanjutkan?')) return;
+        window.uwkCloudSave.apply(r.data);
+        setCloudStatus('Berhasil dimuat.', 'success');
+      }catch(e){
+        setCloudStatus('Gagal memuat: ' + ((e && e.message) || 'kesalahan tidak diketahui'), 'error');
+      }finally{
+        btnLoad.disabled = false; btnLoad.textContent = original;
+      }
+    });
+
+    // Indikator ringan "Tersimpan: ..." kalau ada data tersimpan -- TANPA auto-load,
+    // supaya tidak ada data yang tertimpa diam-diam tanpa sepengetahuan user.
+    try{
+      await window.__uwkSupabaseReady;
+      if(window.CloudSave && (await window.CloudSave.isLoggedIn())){
+        const r = await window.CloudSave.load(currentToolFile());
+        if(r.ok && r.data && r.updatedAt){
+          const d = new Date(r.updatedAt);
+          setCloudStatus('Tersimpan: ' + d.toLocaleDateString('id-ID', { day:'numeric', month:'short' }) + ' ' + d.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' }));
+        }
+      }
+    }catch(e){ /* indikator ringan saja, diamkan kalau gagal */ }
+  }
+
+  // Tooltip tombol widget -- default sudah dipasang langsung di HTML (lihat
+  // injectWidgets()) supaya tetap muncul walau fetch ini gagal/offline. Fungsi
+  // ini hanya MENIMPA title attribute kalau admin sudah mengisi teks kustom
+  // di site_settings (admin.html -> Pengaturan Situs).
+  const TOOLTIP_EL_IDS = {
+    tooltip_cloud_save: 'uwkBtnCloudSave',
+    tooltip_cloud_load: 'uwkBtnCloudLoad',
+    tooltip_apikey_help: 'uwkApikeyHelp',
+    tooltip_konsultasi: 'uwkBtnKonsultasi',
+    tooltip_apresiasi: 'uwkBtnApresiasi',
+    tooltip_back_dashboard: 'uwkBackDashboard',
+  };
+  async function applyTooltips(){
+    try{
+      await window.__uwkSupabaseReady;
+      if(!window.__uwkSupabase) return;
+      const keys = Object.keys(TOOLTIP_EL_IDS);
+      const { data, error } = await window.__uwkSupabase.from('site_settings').select('key, value').in('key', keys);
+      if(error || !data) return;
+      data.forEach(row => {
+        if(!row.value) return; // kosong -- biarkan default yang sudah terpasang
+        const el = document.getElementById(TOOLTIP_EL_IDS[row.key]);
+        if(el) el.title = row.value;
+      });
+    }catch(e){ /* diamkan -- default tooltip tetap terpasang */ }
+  }
+
+  let cachedKonsultasiEmail = null;
+  async function fetchKonsultasiEmail(){
+    if(cachedKonsultasiEmail) return cachedKonsultasiEmail;
+    const fallback = (window.KONSULTASI_CONFIG && window.KONSULTASI_CONFIG.email) || '';
+    try{
+      await window.__uwkSupabaseReady;
+      if(!window.__uwkSupabase) return fallback;
+      const { data, error } = await window.__uwkSupabase.from('site_settings').select('value').eq('key', 'konsultasi_email').single();
+      if(!error && data && data.value){
+        cachedKonsultasiEmail = data.value;
+        return cachedKonsultasiEmail;
+      }
+    }catch(e){ /* fall through to fallback */ }
+    return fallback;
+  }
+
+  function buildMailtoLink(email){
+    const subject = 'Konsultasi HR - ' + (document.title || 'Uwongke');
+    const body = 'Halo,\n\nSaya ingin konsultasi lebih lanjut terkait kebutuhan HR di organisasi saya, sehubungan dengan tools "' + (document.title || '') + '".\n\n[Tuliskan kebutuhan/pertanyaan Anda di sini]\n\nTerima kasih.';
+    return 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  }
+
+  async function handleKonsultasiClick(){
+    const email = await fetchKonsultasiEmail();
+    if(!email){
+      showKonsultasiFallback('', 'Alamat konsultasi belum diatur oleh admin.');
+      return;
+    }
+    const mailto = buildMailtoLink(email);
+    let left = false;
+    function markLeft(){ left = true; }
+    window.addEventListener('blur', markLeft);
+    document.addEventListener('visibilitychange', markLeft);
+    window.location.href = mailto;
+    setTimeout(() => {
+      window.removeEventListener('blur', markLeft);
+      document.removeEventListener('visibilitychange', markLeft);
+      if(!left){
+        showKonsultasiFallback(email, 'Sepertinya aplikasi email tidak otomatis terbuka di perangkat Anda. Salin alamat berikut atau coba tombol di bawah.');
+      }
+    }, 1200);
+  }
+
+  function showKonsultasiFallback(email, message){
+    document.getElementById('uwkKonsultasiModal').classList.add('show');
+    document.getElementById('uwkKonsultasiMsg').textContent = message;
+    const emailTextEl = document.getElementById('uwkKonsultasiEmailText');
+    const mailtoBtn = document.getElementById('uwkBtnMailto');
+    const emailRow = document.querySelector('#uwkKonsultasiModal .uwk-konsultasi-email');
+    if(email){
+      emailTextEl.textContent = email;
+      mailtoBtn.href = buildMailtoLink(email);
+      mailtoBtn.style.display = '';
+      emailRow.style.display = '';
+    }else{
+      mailtoBtn.style.display = 'none';
+      emailRow.style.display = 'none';
+    }
+  }
+
+  function closeKonsultasiModal(){
+    document.getElementById('uwkKonsultasiModal').classList.remove('show');
+  }
+
+  function copyKonsultasiEmail(){
+    const email = document.getElementById('uwkKonsultasiEmailText').textContent;
+    const btn = document.getElementById('uwkBtnCopyEmail');
+    const done = () => { const orig = btn.textContent; btn.textContent = 'Tersalin!'; setTimeout(() => { btn.textContent = orig; }, 1800); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(email).then(done).catch(() => fallbackCopy(email, done));
+    }else{
+      fallbackCopy(email, done);
+    }
+  }
+
+  function fallbackCopy(text, done){
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    }catch(e){ /* ignore */ }
+  }
+
+  function hasAnySavedApiKey(){
+    return ['anthropic','openai','gemini'].some(p => !!localStorage.getItem('uwk_apikey_' + p));
+  }
+
+  function maybeShowByokIntro(){
+    try{
+      if(localStorage.getItem('uwk_byok_intro_seen')) return;
+      if(hasAnySavedApiKey()){ localStorage.setItem('uwk_byok_intro_seen', '1'); return; }
+    }catch(e){ return; }
+    document.getElementById('uwkByokModal').classList.add('show');
+  }
+
+  function dismissByokIntro(){
+    try{ localStorage.setItem('uwk_byok_intro_seen', '1'); }catch(e){ /* ignore */ }
+    document.getElementById('uwkByokModal').classList.remove('show');
+  }
+
+  async function openApresiasiModal(){
+    const cfg = window.APRESIASI_CONFIG || {};
+    const links = [];
+    if(cfg.qris) links.push(`<img src="${escapeHtml(cfg.qris)}" alt="QRIS" style="max-width:200px;margin:0 auto;border-radius:8px;">`);
+    if(cfg.trakteer) links.push(`<a class="uwk-apr-btn" href="${escapeHtml(cfg.trakteer)}" target="_blank" rel="noopener noreferrer">Trakteer</a>`);
+    if(cfg.saweria) links.push(`<a class="uwk-apr-btn" href="${escapeHtml(cfg.saweria)}" target="_blank" rel="noopener noreferrer">Saweria</a>`);
+    document.getElementById('uwkApresiasiLinks').innerHTML = links.join('');
+    document.getElementById('uwkApresiasiNote').textContent = cfg.note || 'Semua tools ini gratis dipakai.';
+
+    const mt = await fetchMidtransUiSettings();
+    document.getElementById('uwkMtLabel').textContent = mt.sectionLabel;
+    document.getElementById('uwkMtHint').textContent = `Minimal Rp${mt.minAmount.toLocaleString('id-ID')}. Diproses lewat Midtrans (resmi & aman).`;
+    document.getElementById('uwkMtPay').textContent = mt.buttonLabel;
+    renderMtPresets(mt.presets);
+    document.getElementById('uwkMtAmount').value = '';
+    setMtStatus('', '');
+
+    document.getElementById('uwkApresiasiModal').classList.add('show');
+    fetchNarasiAndUpdate();
+  }
+
+  function closeApresiasiModal(){
+    document.getElementById('uwkApresiasiModal').classList.remove('show');
+  }
+
+  // ============================================================
+  // MIDTRANS — "Beri Apresiasi" lewat pembayaran langsung
+  // ============================================================
+  function formatMtAmountInput(el){
+    const digits = el.value.replace(/[^0-9]/g, '');
+    el.value = digits ? Number(digits).toLocaleString('id-ID') : '';
+    document.querySelectorAll('#uwkMtPresets .uwk-mt-preset').forEach(b => {
+      b.classList.toggle('active', String(Number(b.dataset.amt)) === digits);
+    });
+  }
+
+  function setMtStatus(msg, type){
+    const el = document.getElementById('uwkMtStatus');
+    if(!el) return;
+    el.textContent = msg;
+    el.className = 'uwk-mt-status' + (type ? ' ' + type : '');
+  }
+
+  // Label bagian, teks tombol, nominal preset & minimal semuanya diatur
+  // admin lewat admin.html -> Pengaturan Situs (site_settings), dengan
+  // fallback nilai default kalau belum diisi/gagal diambil.
+  let cachedMidtransUiSettings = null;
+  async function fetchMidtransUiSettings(){
+    if(cachedMidtransUiSettings) return cachedMidtransUiSettings;
+    const settings = {
+      sectionLabel: 'Atau bayar langsung (transfer bank, e-wallet, QRIS, kartu):',
+      buttonLabel: 'Berikan Apresiasi',
+      presets: [25000, 50000, 100000, 250000],
+      minAmount: 10000,
+    };
+    try{
+      await window.__uwkSupabaseReady;
+      if(window.__uwkSupabase){
+        const { data, error } = await window.__uwkSupabase.from('site_settings').select('key, value')
+          .in('key', ['midtrans_section_label', 'midtrans_button_label', 'midtrans_preset_amounts', 'midtrans_min_amount']);
+        if(!error && data){
+          const map = {};
+          data.forEach(r => { map[r.key] = r.value; });
+          if(map.midtrans_section_label) settings.sectionLabel = map.midtrans_section_label;
+          if(map.midtrans_button_label) settings.buttonLabel = map.midtrans_button_label;
+          if(map.midtrans_preset_amounts){
+            const parsed = String(map.midtrans_preset_amounts).split(',').map(s => parseInt(s.trim(), 10)).filter(n => Number.isFinite(n) && n > 0);
+            if(parsed.length) settings.presets = parsed;
+          }
+          if(map.midtrans_min_amount){
+            const m = parseInt(map.midtrans_min_amount, 10);
+            if(Number.isFinite(m) && m > 0) settings.minAmount = m;
+          }
+        }
+      }
+    }catch(e){ /* pakai default di atas */ }
+    cachedMidtransUiSettings = settings;
+    return settings;
+  }
+
+  function renderMtPresets(presets){
+    const container = document.getElementById('uwkMtPresets');
+    container.innerHTML = presets.map(amt => `<button type="button" class="uwk-mt-preset" data-amt="${amt}">Rp${amt.toLocaleString('id-ID')}</button>`).join('');
+    container.querySelectorAll('.uwk-mt-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('.uwk-mt-preset').forEach(b => b.classList.toggle('active', b===btn));
+        document.getElementById('uwkMtAmount').value = Number(btn.dataset.amt).toLocaleString('id-ID');
+      });
+    });
+  }
+
+  // Client Key: site_settings.midtrans_client_key (bisa diubah admin lewat
+  // admin.html tanpa deploy ulang) diutamakan, fallback ke config.js kalau
+  // kosong/gagal diambil -- pola yang sama seperti konsultasi_email.
+  let cachedMidtransClientKey = null;
+  async function resolveMidtransClientKey(){
+    if(cachedMidtransClientKey !== null) return cachedMidtransClientKey;
+    let key = '';
+    try{
+      await window.__uwkSupabaseReady;
+      if(window.__uwkSupabase){
+        const { data, error } = await window.__uwkSupabase.from('site_settings').select('value').eq('key', 'midtrans_client_key').single();
+        if(!error && data && data.value) key = data.value;
+      }
+    }catch(e){ /* lanjut ke fallback config.js */ }
+    if(!key){
+      const cfg = window.MIDTRANS_CONFIG || {};
+      if(cfg.clientKey && cfg.clientKey.indexOf('ISI_CLIENT_KEY') !== 0) key = cfg.clientKey;
+    }
+    cachedMidtransClientKey = key;
+    return key;
+  }
+
+  function ensureMidtransSnap(){
+    if(window.__uwkSnapReady) return window.__uwkSnapReady;
+    window.__uwkSnapReady = (async () => {
+      if(typeof window.MIDTRANS_CONFIG === 'undefined'){
+        try{ await loadScript('config.js'); }catch(e){ /* ignore */ }
+      }
+      const clientKey = await resolveMidtransClientKey();
+      if(!clientKey){
+        throw new Error('Pembayaran belum dikonfigurasi (Client Key Midtrans kosong).');
+      }
+      if(typeof window.snap === 'undefined'){
+        // Sandbox/Production terdeteksi otomatis dari awalan Client Key ("SB-" = Sandbox),
+        // sama seperti deteksi Server Key di api/midtrans-create-transaction.js.
+        const base = clientKey.indexOf('SB-') === 0 ? 'https://app.sandbox.midtrans.com' : 'https://app.midtrans.com';
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = base + '/snap/snap.js';
+          s.setAttribute('data-client-key', clientKey);
+          s.onload = () => resolve();
+          s.onerror = () => reject(new Error('Gagal memuat Snap.js Midtrans.'));
+          document.head.appendChild(s);
+        });
+      }
+    })();
+    return window.__uwkSnapReady;
+  }
+
+  // Sinkronisasi status LANGSUNG (jalur kedua, di luar webhook async
+  // api/midtrans-notification.js) -- dipanggil begitu Snap melaporkan
+  // onSuccess/onPending, supaya status di database ikut ter-update seketika
+  // walau "Payment Notification URL" belum/salah dikonfigurasi di dashboard
+  // Midtrans. Best-effort: kalau gagal, diamkan saja (webhook & sinkronisasi
+  // manual admin tetap jadi jaring pengaman berikutnya).
+  function syncMidtransStatus(orderId){
+    if(!orderId) return;
+    fetch('/api/midtrans-check-status', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId }),
+    }).catch(() => {});
+  }
+
+  async function handleMidtransPay(){
+    const mt = await fetchMidtransUiSettings();
+    const amountEl = document.getElementById('uwkMtAmount');
+    const amt = parseInt((amountEl.value || '').replace(/[^0-9]/g, ''), 10) || 0;
+    if(amt < mt.minAmount){
+      setMtStatus(`Nominal minimal Rp${mt.minAmount.toLocaleString('id-ID')}.`, 'error');
+      return;
+    }
+    const payBtn = document.getElementById('uwkMtPay');
+    payBtn.disabled = true;
+    setMtStatus('Menyiapkan pembayaran…', '');
+    try{
+      await ensureMidtransSnap();
+
+      let donorName = '', donorEmail = '', userId = null;
+      try{
+        await window.__uwkSupabaseReady;
+        if(window.__uwkSupabase){
+          const { data } = await window.__uwkSupabase.auth.getSession();
+          const user = data && data.session && data.session.user;
+          if(user){
+            userId = user.id;
+            donorEmail = user.email || '';
+            donorName = (user.user_metadata && user.user_metadata.full_name) || '';
+          }
+        }
+      }catch(e){ /* lanjut sebagai donatur anonim kalau gagal ambil sesi */ }
+
+      const res = await fetch('/api/midtrans-create-transaction', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: amt, donorName, donorEmail, userId }),
+      });
+      const data = await res.json();
+      if(!res.ok || !data.token) throw new Error(data.error || 'Gagal membuat transaksi pembayaran.');
+
+      setMtStatus('', '');
+      window.snap.pay(data.token, {
+        onSuccess: () => { setMtStatus('Terima kasih! Pembayaran berhasil.', 'success'); syncMidtransStatus(data.orderId); },
+        onPending: () => { setMtStatus('Menunggu pembayaran Anda selesai (mis. transfer bank/VA).', 'pending'); syncMidtransStatus(data.orderId); },
+        onError: () => setMtStatus('Pembayaran gagal. Silakan coba lagi.', 'error'),
+        onClose: () => setMtStatus('Jendela pembayaran ditutup sebelum selesai.', ''),
+      });
+    }catch(err){
+      setMtStatus((err && err.message) || 'Terjadi kesalahan.', 'error');
+    }finally{
+      payBtn.disabled = false;
+    }
+  }
+
+  // Narasi apresiasi dirender innerHTML apa adanya dari site_settings --
+  // dimuat & disanitasi di sini SEBELUM dirender, sebagai lapisan pertahanan
+  // yang tidak bisa dilewati oleh cara data itu sampai ke database (admin.html
+  // juga sudah sanitasi saat menyimpan, tapi titik render ini yang paling
+  // penting karena berlaku apa pun sumber datanya).
+  async function ensureSanitizer(){
+    if(typeof window.sanitizeHtml === 'undefined'){
+      try{ await loadScript('html-sanitizer.js'); }catch(e){ /* ignore; fallback di bawah akan render apa adanya */ }
+    }
+  }
+  window.__uwkSanitizerReady = ensureSanitizer();
+
+  let cachedNarasi = null;
+  async function fetchNarasiAndUpdate(){
+    const noteEl = document.getElementById('uwkApresiasiNote');
+    await window.__uwkSanitizerReady;
+    const safe = (html) => window.sanitizeHtml ? window.sanitizeHtml(html) : html;
+    if(cachedNarasi){ noteEl.innerHTML = safe(cachedNarasi); return; }
+    try{
+      await window.__uwkSupabaseReady;
+      if(!window.__uwkSupabase) return;
+      const { data, error } = await window.__uwkSupabase.from('site_settings').select('value').eq('key', 'apresiasi_narasi').single();
+      if(!error && data && data.value){
+        cachedNarasi = data.value;
+        noteEl.innerHTML = safe(cachedNarasi);
+      }
+    }catch(e){ /* keep fallback text from APRESIASI_CONFIG.note */ }
+  }
+
+  async function ensureDeps(){
+    if(typeof window.SUPABASE_CONFIG === 'undefined'){
+      try{ await loadScript('config.js'); }catch(e){ /* ignore, will fall back to defaults */ }
+    }
+    if(typeof window.supabase === 'undefined'){
+      try{ await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'); }catch(e){ /* ignore */ }
+    }
+    if(typeof window.CloudSave === 'undefined'){
+      try{ await loadScript('cloud-save.js'); }catch(e){ /* ignore -- tombol cloud save akan menampilkan pesan "belum siap" */ }
+    }
+    const cfg = window.SUPABASE_CONFIG || {};
+    if(cfg.url && cfg.anonKey && window.supabase && window.supabase.createClient){
+      window.__uwkSupabase = window.supabase.createClient(cfg.url, cfg.anonKey);
+    }
+  }
+
+  window.__uwkSupabaseReady = ensureDeps();
+
+  // ============================================================
+  // PEMAKAIAN TOOL — catat kunjungan halaman ini ke tool_page_views
+  // ============================================================
+  // Dipakai admin.html untuk statistik "aplikasi paling sering digunakan"
+  // & jumlah user unik per tool. Hanya tercatat kalau user sedang login
+  // (RLS mewajibkan user_id = auth.uid()); pengunjung anonim tidak dicatat.
+  // Gagal diam-diam kalau offline/RLS/dsb -- ini murni telemetri ringan,
+  // TIDAK boleh mengganggu render widget atau fitur lain di halaman tool.
+  async function logToolPageView(){
+    try{
+      await window.__uwkSupabaseReady;
+      if(!window.__uwkSupabase) return;
+      const { data } = await window.__uwkSupabase.auth.getSession();
+      const user = data && data.session && data.session.user;
+      if(!user) return;
+      await window.__uwkSupabase.from('tool_page_views').insert({ user_id: user.id, tool_file: currentToolFile() });
+    }catch(e){ /* diamkan -- telemetri ringan, tidak kritikal */ }
+  }
+
+  function init(){
+    injectStyle();
+    injectWidgets();
+    logToolPageView();
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', init);
+  }else{
+    init();
+  }
+})();

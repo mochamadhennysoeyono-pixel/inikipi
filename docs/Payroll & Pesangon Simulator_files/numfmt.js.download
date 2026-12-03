@@ -1,0 +1,136 @@
+/*
+ * numfmt.js — utilitas format ribuan (titik) ala Indonesia untuk seluruh tools uwongke.
+ *
+ * Cara pakai di HTML:
+ *   <input type="text" inputmode="numeric" class="fmt-num" id="fRevenue">
+ *   <input type="text" inputmode="decimal" class="fmt-num" data-fmt="dec" id="fRate">
+ *
+ * - class "fmt-num"      : wajib, menandai input yang perlu format ribuan otomatis.
+ * - data-fmt="dec"        : opsional, izinkan 1 angka desimal (dipisah koma), dipakai untuk
+ *                           field seperti rate/skor. Tanpa atribut ini = bilangan bulat saja.
+ * - Bekerja juga untuk input yang baru ditambahkan lewat JS (tombol "+ Tambah baris") karena
+ *   listenernya di-attach di level document (event delegation), bukan per-elemen.
+ * - Untuk isi nilai lewat JS (mis. tombol "Isi Contoh" atau render ulang), panggil
+ *   NumFmt.formatEl(el) setelah set el.value, supaya langsung tampil dengan titik.
+ * - Untuk baca nilai numerik asli dari field yang sudah diformat, pakai NumFmt.parse(el.value)
+ *   — JANGAN parseFloat/parseInt langsung pada field ber-class "fmt-num", karena akan
+ *   memotong di titik pertama (mis. "1.000.000" -> 1, bukan 1000000).
+ */
+(function(){
+  function isDigit(ch){ return ch >= '0' && ch <= '9'; }
+
+  function countDigitsBefore(str, pos){
+    var count = 0;
+    var end = Math.min(pos, str.length);
+    for(var i = 0; i < end; i++){ if(isDigit(str[i])) count++; }
+    return count;
+  }
+
+  function posAfterNDigits(str, n){
+    if(n <= 0) return 0;
+    var count = 0;
+    for(var i = 0; i < str.length; i++){
+      if(isDigit(str[i])){
+        count++;
+        if(count === n) return i + 1;
+      }
+    }
+    return str.length;
+  }
+
+  // Bersihkan string mentah jadi bentuk "siap format": hanya digit, maks 1 '-' di depan,
+  // dan (kalau allowDec) maks 1 ',' sebagai pemisah desimal.
+  function sanitize(raw, allowDec){
+    var neg = raw.indexOf('-') === 0;
+    var body = raw.replace(/-/g, '');
+    if(allowDec){
+      body = body.replace(/[^0-9,]/g, '');
+      var firstComma = body.indexOf(',');
+      if(firstComma !== -1){
+        body = body.slice(0, firstComma + 1) + body.slice(firstComma + 1).replace(/,/g, '');
+      }
+    } else {
+      body = body.replace(/[^0-9]/g, '');
+    }
+    return (neg ? '-' : '') + body;
+  }
+
+  function groupThousands(intDigits){
+    return intDigits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  // sanitized -> string berformat titik-ribuan (tanpa validasi ulang, input sudah bersih)
+  function renderFormatted(sanitized){
+    var neg = sanitized.indexOf('-') === 0;
+    var body = sanitized.replace('-', '');
+    if(body === '' || body === ',') return neg ? '-' : '';
+    var parts = body.split(',');
+    var intPart = parts[0].replace(/^0+(?=\d)/, '');
+    intPart = groupThousands(intPart);
+    var out = intPart + (parts.length > 1 ? ',' + parts[1] : '');
+    return (neg ? '-' : '') + out;
+  }
+
+  function parse(str){
+    if(str == null) return NaN;
+    var s = String(str).trim();
+    if(s === '' || s === '-') return NaN;
+    var neg = s.indexOf('-') === 0;
+    s = s.replace(/-/g, '').replace(/\./g, '').replace(',', '.');
+    var n = parseFloat(s);
+    if(isNaN(n)) return NaN;
+    return neg ? -n : n;
+  }
+
+  function format(num, decimals){
+    if(num == null || num === '' || isNaN(num)) return '';
+    decimals = decimals || 0;
+    var n = Number(num);
+    var neg = n < 0;
+    n = Math.abs(n);
+    var fixed = decimals > 0 ? n.toFixed(decimals) : String(Math.round(n));
+    var parts = fixed.split('.');
+    parts[0] = groupThousands(parts[0]);
+    var out = decimals > 0 ? parts.join(',') : parts[0];
+    return (neg ? '-' : '') + out;
+  }
+
+  function formatEl(el){
+    if(!el) return;
+    var allowDec = el.dataset.fmt === 'dec';
+    var n = parse(el.value);
+    if(isNaN(n)){ el.value = ''; return; }
+    el.value = format(n, allowDec ? 1 : 0);
+  }
+
+  function liveFormat(el){
+    var old = el.value;
+    var caret = el.selectionStart == null ? old.length : el.selectionStart;
+    var digitsBefore = countDigitsBefore(old, caret);
+    var allowDec = el.dataset.fmt === 'dec';
+    var sanitized = sanitize(old, allowDec);
+    var formatted = renderFormatted(sanitized);
+    el.value = formatted;
+    if(document.activeElement === el && el.setSelectionRange){
+      var newCaret = posAfterNDigits(formatted, digitsBefore);
+      el.setSelectionRange(newCaret, newCaret);
+    }
+  }
+
+  document.addEventListener('input', function(e){
+    var t = e.target;
+    if(t && t.classList && t.classList.contains('fmt-num')) liveFormat(t);
+  });
+  // 'blur' tidak bubbling, perlu capture phase supaya delegation tetap jalan.
+  document.addEventListener('blur', function(e){
+    var t = e.target;
+    if(t && t.classList && t.classList.contains('fmt-num')) formatEl(t);
+  }, true);
+  document.addEventListener('DOMContentLoaded', function(){
+    document.querySelectorAll('.fmt-num').forEach(function(el){
+      if(el.value !== '') formatEl(el);
+    });
+  });
+
+  window.NumFmt = { parse: parse, format: format, formatEl: formatEl };
+})();

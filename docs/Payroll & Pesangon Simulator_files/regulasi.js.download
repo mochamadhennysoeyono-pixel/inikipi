@@ -1,0 +1,149 @@
+/*
+ * ============================================================
+ * SUMBER REGULASI BERSAMA — dipakai lintas aplikasi HR Suite
+ * ============================================================
+ * File ini adalah SATU-SATUNYA tempat angka regulasi (BPJS,
+ * PTKP, TER PPh 21, tarif progresif, tabel pesangon, zakat, dsb)
+ * disimpan. Semua aplikasi yang butuh angka ini cukup memuat:
+ *
+ *   <script src="regulasi.js"></script>
+ *
+ * (diletakkan sebelum script utama aplikasi), lalu mengakses
+ * window.HR_REGULASI di dalam kode masing-masing.
+ *
+ * BILA PEMERINTAH MENGUBAH SALAH SATU ATURAN DI BAWAH:
+ * cukup edit angkanya di FILE INI SAJA — jangan edit di masing-
+ * masing file aplikasi. Semua aplikasi yang memuat file ini akan
+ * otomatis ikut ter-update begitu file ini disimpan ulang.
+ *
+ * Riwayat pembaruan (changelog):
+ *  - 2026-07: Konsolidasi awal dari Payroll_Pesangon_Simulator.html
+ *    dan PKWT_PKWTT_Studio.html (sebelumnya dua file ini menghardcode
+ *    angka BPJS yang identik secara terpisah). Rujukan BPJS Ketenaga-
+ *    kerjaan diselaraskan: PP No. 6/2025 (substansi restrukturisasi
+ *    JKP & diskon sementara JKK industri padat karya) TIDAK
+ *    bertentangan dengan Permenaker No. 1/2025 & No. 3/2025 (tata
+ *    cara pelaksanaan) yang dikutip Compliance_Tracker_Ketenagakerjaan.html
+ *    — keduanya mengatur aspek berbeda dari paket regulasi 2025 yang
+ *    sama, sehingga sekarang dikutip bersamaan secara lengkap.
+ *  - 2026-07: Tambah pph21DTP2026 (insentif PPh 21 Ditanggung Pemerintah
+ *    sesuai PMK No. 105/2025) untuk fitur opsional di Payroll_Pesangon_
+ *    Simulator.html. PENTING: insentif ini HANYA berlaku Tahun Pajak 2026
+ *    — wajib dicek ulang/dihapus bila tidak ada perpanjangan aturan untuk
+ *    tahun berikutnya.
+ *
+ * PENTING — keterbatasan yang jujur harus diketahui:
+ * File ini TIDAK terhubung ke internet dan TIDAK otomatis tahu bila
+ * ada peraturan baru. "Otomatis update lintas aplikasi" di sini
+ * berarti: sekali angka diperbarui di file ini, SEMUA aplikasi yang
+ * memuatnya ikut memakai angka baru tanpa perlu diedit satu per satu.
+ * Tetap perlu ada orang yang memantau perubahan regulasi dan meng-
+ * update file ini secara berkala.
+ * ============================================================
+ */
+(function(){
+
+  var HR_REGULASI = {
+    updated: 'Juli 2026',
+
+    // ---- BPJS KETENAGAKERJAAN ----
+    bpjsTK: {
+      jht: {
+        employee: 0.02, employer: 0.037,
+        citation: 'UU No. 40/2004 (SJSN) jo. PP No. 46/2015 tentang JHT — 5,7% total (karyawan 2%, perusahaan 3,7%).'
+      },
+      jp: {
+        employee: 0.01, employer: 0.02, wageCap: 10547400,
+        citation: 'PP No. 45/2015 jo. perubahannya tentang JP — 3% total (karyawan 1%, perusahaan 2%), dari upah dengan batas atas Rp10.547.400/bulan (2026).'
+      },
+      jkk: {
+        options: [
+          { label: 'Sangat Rendah', rate: 0.0024 },
+          { label: 'Rendah', rate: 0.0054 },
+          { label: 'Sedang', rate: 0.0089 },
+          { label: 'Tinggi', rate: 0.0127 },
+          { label: 'Sangat Tinggi', rate: 0.0174 }
+        ],
+        citation: 'PP No. 44/2015 (dasar 5 kelompok risiko 0,24%–1,74%) jo. PP No. 6/2025 (restrukturisasi iuran JKP & diskon sementara 50% JKK untuk industri padat karya, Feb–Jul 2025) jo. Permenaker No. 1/2025 (tata cara penyelenggaraan JKK/JKM/JHT, mengubah Permenaker No. 5/2021) — iuran ditanggung penuh perusahaan.'
+      },
+      jkm: {
+        employer: 0.003,
+        citation: 'PP No. 44/2015 — iuran JKM 0,3% dari upah, ditanggung penuh perusahaan.'
+      },
+      jkpNote: 'Program JKP (0,36% dari upah sejak 2025: rekomposisi 0,14% dari JKK + 0,22% pemerintah) diatur PP No. 6/2025 jo. Permenaker No. 3/2025 (tata cara pendaftaran & pelaksanaan rekomposisi iuran, mengubah Permenaker No. 7/2021). Didanai APBN + rekomposisi sebagian iuran JKK — bukan potongan tambahan baru bagi perusahaan/karyawan.'
+    },
+
+    bpjsKesehatan: {
+      employee: 0.01, employer: 0.04, wageCap: 12000000,
+      citation: 'Perpres No. 82/2018 jo. perubahannya — iuran 5% dari upah (karyawan 1%, perusahaan 4%), batas atas upah Rp12.000.000/bulan.'
+    },
+
+    // ---- PTKP (Penghasilan Tidak Kena Pajak) ----
+    ptkp: {
+      TK0:{amount:54000000,label:'TK/0 — Tidak Kawin, 0 tanggungan'},
+      TK1:{amount:58500000,label:'TK/1 — Tidak Kawin, 1 tanggungan'},
+      TK2:{amount:63000000,label:'TK/2 — Tidak Kawin, 2 tanggungan'},
+      TK3:{amount:67500000,label:'TK/3 — Tidak Kawin, 3 tanggungan'},
+      K0:{amount:58500000,label:'K/0 — Kawin, 0 tanggungan'},
+      K1:{amount:63000000,label:'K/1 — Kawin, 1 tanggungan'},
+      K2:{amount:67500000,label:'K/2 — Kawin, 2 tanggungan'},
+      K3:{amount:72000000,label:'K/3 — Kawin, 3 tanggungan'},
+      citation:'Pasal 7 UU No. 36/2008 jo. UU No. 7/2021 (UU HPP) — PTKP tahunan TK/0 Rp54.000.000, tambahan Rp4.500.000 per status kawin/tanggungan (maks. 3 tanggungan).'
+    },
+    terCategoryByStatus:{ TK0:'A', TK1:'A', K0:'A', TK2:'B', TK3:'B', K1:'B', K2:'B', K3:'C' },
+
+    // ---- TER (Tarif Efektif Rata-rata) PPh 21 bulanan ----
+    // Format tiap baris: [batas_atas_penghasilan_bruto_bulanan, tarif]
+    ter: {
+      A:[[5400000,0],[5650000,0.0025],[5950000,0.005],[6300000,0.0075],[6750000,0.01],[7500000,0.0125],[8550000,0.015],[9650000,0.0175],[10050000,0.02],[10350000,0.0225],[10700000,0.025],[11050000,0.03],[11600000,0.035],[12500000,0.04],[13750000,0.05],[15100000,0.06],[16950000,0.07],[19750000,0.08],[24150000,0.09],[26450000,0.10],[28000000,0.11],[30050000,0.12],[32400000,0.13],[35400000,0.14],[39100000,0.15],[43850000,0.16],[47800000,0.17],[51400000,0.18],[56300000,0.19],[62200000,0.20],[68600000,0.21],[77500000,0.22],[89000000,0.23],[103000000,0.24],[125000000,0.25],[157000000,0.26],[206000000,0.27],[337000000,0.28],[454000000,0.29],[550000000,0.30],[695000000,0.31],[910000000,0.32],[1400000000,0.33],[Infinity,0.34]],
+      B:[[6200000,0],[6500000,0.0025],[6850000,0.005],[7300000,0.0075],[9200000,0.01],[10750000,0.015],[11250000,0.02],[11600000,0.025],[12600000,0.03],[13600000,0.04],[14950000,0.05],[16400000,0.06],[18450000,0.07],[21850000,0.08],[26000000,0.09],[27700000,0.10],[29350000,0.11],[31450000,0.12],[33950000,0.13],[37100000,0.14],[41100000,0.15],[45800000,0.16],[49500000,0.17],[53800000,0.18],[58500000,0.19],[64000000,0.20],[71000000,0.21],[80000000,0.22],[93000000,0.23],[109000000,0.24],[129000000,0.25],[163000000,0.26],[211000000,0.27],[374000000,0.28],[459000000,0.29],[555000000,0.30],[704000000,0.31],[957000000,0.32],[1405000000,0.33],[Infinity,0.34]],
+      C:[[6600000,0],[6950000,0.0025],[7350000,0.005],[7800000,0.0075],[8850000,0.01],[9800000,0.0125],[10950000,0.015],[11200000,0.0175],[12050000,0.02],[12950000,0.03],[14150000,0.04],[15550000,0.05],[17050000,0.06],[19500000,0.07],[22700000,0.08],[26600000,0.09],[28100000,0.10],[30100000,0.11],[32600000,0.12],[35400000,0.13],[38900000,0.14],[43000000,0.15],[47400000,0.16],[51200000,0.17],[55800000,0.18],[60400000,0.19],[66700000,0.20],[74500000,0.21],[83200000,0.22],[95600000,0.23],[110000000,0.24],[134000000,0.25],[169000000,0.26],[221000000,0.27],[390000000,0.28],[463000000,0.29],[561000000,0.30],[709000000,0.31],[965000000,0.32],[1419000000,0.33],[Infinity,0.34]],
+      citation:'Lampiran A/B/C PP No. 58/2023 jo. PMK No. 168/2023 — Tarif Efektif Rata-rata (TER) bulanan PPh 21 Pegawai Tetap, berlaku untuk masa pajak selain Masa Pajak Terakhir (Desember).'
+    },
+
+    // ---- Tarif progresif Pasal 17 (untuk rekonsiliasi tahunan/Masa Pajak Terakhir) ----
+    pasal17:[[60000000,0.05],[250000000,0.15],[500000000,0.25],[5000000000,0.30],[Infinity,0.35]],
+    pasal17Citation:'Pasal 17 ayat (1) huruf a UU No. 7/1983 jo. UU No. 7/2021 (UU HPP) — tarif progresif atas Penghasilan Kena Pajak tahunan, dipakai untuk rekonsiliasi Masa Pajak Terakhir (Desember), bukan pemotongan bulanan (TER).',
+
+    biayaJabatan:{ rate:0.05, maxMonthly:500000, maxYearly:6000000, citation:'Pasal 21 ayat (3) huruf a UU PPh jo. PMK No. 168/2023 — 5% dari penghasilan bruto, maksimal Rp500.000/bulan atau Rp6.000.000/tahun.' },
+
+    // ---- Zakat Penghasilan ----
+    zakat:{ nisabMonthly:7640144, nisabYearly:91681728, rate:0.025, citation:'Fatwa MUI No. 3 Tahun 2003 tentang Zakat Penghasilan & penetapan nisab BAZNAS RI 2026 (setara 85 gram emas = Rp91.681.728/tahun atau Rp7.640.144/bulan). Metode: zakat 2,5% dari penghasilan bruto bulanan bila telah mencapai nisab (metode bruto — salah satu dari dua metode yang diakui, alternatif "metode netto" mengurangi kebutuhan pokok terlebih dahulu).' },
+
+    // ---- Tabel Pesangon (UP) & Uang Penghargaan Masa Kerja (UPMK) ----
+    // Format: [batas_atas_tahun_masa_kerja (eksklusif), jumlah_bulan_upah]
+    pesangonUP:[[1,1],[2,2],[3,3],[4,4],[5,5],[6,6],[7,7],[8,8],[Infinity,9]],
+    upmk:[[3,0],[6,2],[9,3],[12,4],[15,5],[18,6],[21,7],[24,8],[Infinity,10]],
+    pesangonCitation:'Pasal 156 UU No. 13/2003 sebagaimana diubah Pasal 81 angka 47 UU No. 6/2023 (Cipta Kerja) — tabel Uang Pesangon (maks. 9 bulan upah, masa kerja ≥8 tahun) & Uang Penghargaan Masa Kerja/UPMK (maks. 10 bulan upah, masa kerja ≥24 tahun; syarat minimal masa kerja 3 tahun).',
+
+    pphPesangonFinal:[[50000000,0],[100000000,0.05],[500000000,0.15],[Infinity,0.25]],
+    pphPesangonCitation:'PP No. 68/2009 tentang Tarif PPh Pasal 21 atas Uang Pesangon, Uang Manfaat Pensiun, THT, dan JHT yang Dibayarkan Sekaligus — tarif final progresif berlapis: 0% s.d. Rp50 juta, 5% di atas Rp50–100 juta, 15% di atas Rp100–500 juta, 25% di atas Rp500 juta. Berlaku bila dibayarkan sekaligus dalam jangka waktu maks. 2 tahun kalender.',
+
+    pphBonusCitation:'PP No. 58/2023 jo. PMK No. 168/2023 (berlaku sejak 1 Januari 2024) — bonus/insentif/THR (penghasilan tidak teratur) TIDAK lagi dipajaki terpisah dengan metode selisih tahunan di bulan pembayarannya (berbeda dari aturan lama PER-16/PJ/2016). Bonus digabungkan ke penghasilan bruto bulan berjalan dan dipotong sekali dengan tarif TER yang berlaku atas total bruto tersebut. Metode selisih tarif Pasal 17 hanya dipakai untuk rekonsiliasi Masa Pajak Terakhir (Desember).',
+
+    // ---- Upah Minimum & pengecualian UMK ----
+    umpNote:'PP No. 36/2021 tentang Pengupahan jo. PP No. 49/2025 (kenaikan UMP rata-rata 5–7%, ditetapkan Gubernur per provinsi setiap tahun). Pasal 90B UU Ketenagakerjaan (disisipkan UU Cipta Kerja) jo. Pasal 36–38 PP No. 36/2021: Usaha Mikro & Kecil berbasis sumber daya tradisional (BUKAN usaha berteknologi tinggi/padat modal) dikecualikan dari kewajiban UMP/UMK — upah ditetapkan berdasarkan kesepakatan, minimal 50% rata-rata konsumsi masyarakat provinsi DAN minimal 25% di atas garis kemiskinan provinsi. Nominal UMP/UMK spesifik berubah setiap tahun per provinsi/kabupaten — WAJIB diverifikasi ke sumber resmi (jdih.kemnaker.go.id), aplikasi ini tidak mengasumsikan nominalnya.',
+
+    // ---- Insentif PPh 21 DTP (Ditanggung Pemerintah) Tahun Pajak 2026 ----
+    // Stimulus ekonomi periodik/tahunan — HANYA berlaku Masa Pajak Jan-Des 2026
+    // sesuai PMK ini. WAJIB dicek ulang tiap tahun apakah pemerintah menerbitkan
+    // aturan lanjutan (PMK baru) untuk tahun berikutnya sebelum dipakai lagi.
+    pph21DTP2026: {
+      periodLabel: 'Masa Pajak Januari 2026 s.d. Desember 2026',
+      thresholdMonthlyTetap: 10000000,
+      thresholdDailyTidakTetap: 500000,
+      thresholdMonthlyTidakTetap: 10000000,
+      sectors: [
+        'Industri alas kaki',
+        'Industri tekstil dan pakaian jadi',
+        'Industri furnitur',
+        'Industri kulit dan barang dari kulit',
+        'Pariwisata (hotel, vila, restoran/rumah makan, agen perjalanan, jasa MICE)'
+      ],
+      citation: 'PMK No. 105/2025 tentang PPh Pasal 21 Ditanggung Pemerintah (DTP) atas Penghasilan Tertentu dalam Rangka Stimulus Ekonomi Tahun Anggaran 2026 — berlaku Masa Pajak Januari–Desember 2026, mencakup ±133 kode KLU pada 5 sektor (alas kaki; tekstil & pakaian jadi; furnitur; kulit & barang dari kulit; pariwisata). Syarat pegawai tetap: NPWP/NIK terintegrasi Coretax DJP, penghasilan bruto tetap & teratur ≤Rp10.000.000/bulan, tidak sedang menerima insentif DTP lain. Pegawai tidak tetap: upah rata-rata ≤Rp500.000/hari atau ≤Rp10.000.000/bulan. Mekanisme (Pasal 5): PPh 21 yang terutang WAJIB dibayarkan tunai oleh pemberi kerja kepada pegawai (bukan dipotong/disetor ke kas negara), dan pembayaran tunai ini TIDAK diperhitungkan sebagai penghasilan tambahan yang dikenakan pajak. Kelebihan DTP dari PPh 21 tahunan yang sebenarnya terutang tidak dikembalikan/ditagih ke pegawai. Kewajiban pemberi kerja: lapor SPT Masa PPh 21/26 via e-Bupot 21/26 dengan kode DTP paling lambat tanggal 20 bulan berikutnya — kelalaian lapor pada satu Masa Pajak membatalkan insentif untuk SELURUH Tahun Pajak 2026 bagi pemberi kerja tsb. Kesesuaian KLU perusahaan terhadap Lampiran A PMK No. 105/2025 wajib diverifikasi sendiri oleh pengguna — aplikasi ini tidak menyimpan daftar 133 KLU tersebut.'
+    }
+  };
+
+  window.HR_REGULASI = HR_REGULASI;
+
+})();
