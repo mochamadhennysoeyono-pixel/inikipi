@@ -133,8 +133,8 @@ export function IndicatorFields({
                                     </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                    {filteredCategoryOptions.map(c => (
-                                        <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>
+                                    {filteredCategoryOptions.map((c, idx) => (
+                                        <SelectItem key={`${c.id}-${idx}`} value={c.name}>{c.name}</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>

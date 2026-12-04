@@ -68,6 +68,7 @@ interface AuthContextType {
   sendPasswordReset: (email: string, isSilent?: boolean) => Promise<{ success: boolean; error?: string }>;
   updateUserProfile: (userId: string, data: UpdateData<DocumentData>) => Promise<{ success: boolean; error?: string }>;
   updateUserPassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; error?: string }>;
+  refreshCurrentUser: () => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -427,6 +428,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const refreshCurrentUser = async () => {
+    if (!db || !currentUser?.id) return;
+    try {
+      const userSnap = await getDoc(doc(db, 'employees', currentUser.id));
+      if (userSnap.exists()) {
+        const refreshed = { ...userSnap.data(), id: userSnap.id } as Employee;
+        setCurrentUser(refreshed);
+        setUserRole(refreshed.role);
+      }
+    } catch (e) {
+      console.error("Error refreshing current user:", e);
+    }
+  };
+
   const logout = async () => {
     setIsLoggingOut(true);
     await signOut(auth);
@@ -437,7 +452,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         currentUser, firebaseUser, userRole, isLoading, setIsLoading, isLoggingOut, 
         loginWithEmail, loginWithGoogle, loginWithPhone, verifyOtp, 
         registerCompanyAccount, activateEmployeeAccount, addUserAsAdmin, 
-        sendPasswordReset, updateUserProfile, updateUserPassword, logout 
+        sendPasswordReset, updateUserProfile, updateUserPassword, refreshCurrentUser, logout 
     }}>
       {children}
     </AuthContext.Provider>

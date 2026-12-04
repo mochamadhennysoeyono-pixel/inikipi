@@ -254,7 +254,7 @@ export default function LmsAdminCoursesPage() {
                         <TableCell>
                           <div className="flex flex-wrap gap-1">
                             {course.categories && course.categories.length > 0
-                              ? course.categories.map(cat => <Badge key={cat} variant="secondary">{cat}</Badge>)
+                              ? course.categories.map((cat, idx) => <Badge key={`${cat}-${idx}`} variant="secondary">{cat}</Badge>)
                               : <span className="text-xs text-muted-foreground">-</span>}
                           </div>
                         </TableCell>

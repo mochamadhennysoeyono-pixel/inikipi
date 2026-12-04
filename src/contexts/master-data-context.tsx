@@ -14,6 +14,27 @@ import { id as localeId } from 'date-fns/locale';
 import { enrollmentWithMethods } from '@/types';
 
 
+export interface SplitCompanyDataInput {
+  sourceCompanyId: string;
+  targetCompanyId: string;
+  employeeIds?: string[];
+  departmentIds?: string[];
+  positionIds?: string[];
+  kpiSetupIds?: string[];
+  kboSetupIds?: string[];
+  appraisalSetupIds?: string[];
+  companyObjectiveIds?: string[];
+  kpiCategoryIds?: string[];
+  kboCategoryIds?: string[];
+  documentTemplateIds?: string[];
+  courseIds?: string[];
+  quizIds?: string[];
+  learningProgramIds?: string[];
+  collabSpaceIds?: string[];
+  autoEnsureOrgStructure?: boolean;
+  cascadeEmployeeData?: boolean;
+}
+
 interface MasterDataContextType {
   companies: Company[];
   departments: Department[];
@@ -48,6 +69,8 @@ interface MasterDataContextType {
   updateEnrollmentInContext: (enrollmentId: string, updateData: Partial<Enrollment>) => void;
   addCompany: (company: Omit<Company, 'id'>) => Promise<Company | null>;
   updateCompany: (id: string, data: Partial<Company>) => Promise<void>;
+  relinkCompanyData: (oldNames: string[], targetCompanyId: string) => Promise<{ updatedCount: number; breakdown: Record<string, number> }>;
+  splitCompanyData: (input: SplitCompanyDataInput) => Promise<{ updatedCount: number; createdCount: number; breakdown: Record<string, number> }>;
   deleteCompany: (id: string) => Promise<void>;
   addDepartment: (department: Omit<Department, 'id'>) => Promise<Department | null>;
   updateDepartment: (id: string, data: Partial<Omit<Department, 'id'>>) => Promise<void>;
@@ -182,7 +205,7 @@ function sanitizeUndefined(obj: any): any {
 
 
 export function MasterDataProvider({ children }: { children: ReactNode }) {
-  const { currentUser, userRole, isLoading: isAuthLoading } = useAuth();
+  const { currentUser, userRole, isLoading: isAuthLoading, refreshCurrentUser } = useAuth();
   const [data, setData] = useState<{
     companies: Company[];
     departments: Department[];
@@ -259,11 +282,13 @@ export function MasterDataProvider({ children }: { children: ReactNode }) {
         let companyNamesToQuery: string[] = [];
         let normalizedCompanyNamesToQuery: string[] = [];
 
-        const isHoldingAdmin = userRole === 'manajemen' && allCompanies.some(c => c.name === currentUser.company && c.isHolding);
+        const userCompanyExact = allCompanies.find(c => c.name === currentUser.company);
+        const userCompany = userCompanyExact || allCompanies.find(c => normalizeName(c.name) === normalizeName(currentUser.company));
+        const isHoldingAdmin = userRole === 'manajemen' && !!userCompany?.isHolding;
 
         if (userRole === 'superadmin') {
             companyNamesToQuery = allCompanies.map(c => c.name);
-        } else if (isHoldingAdmin) {
+        } else if (isHoldingAdmin && userCompany) {
             const getDescendantNames = (parentId: string): string[] => {
                 const children = allCompanies.filter(c => c.parentId === parentId);
                 return [
@@ -271,10 +296,15 @@ export function MasterDataProvider({ children }: { children: ReactNode }) {
                     ...children.flatMap(c => getDescendantNames(c.id)),
                 ];
             };
-            const userCompany = allCompanies.find(c => c.name === currentUser.company);
-            companyNamesToQuery = userCompany ? [userCompany.name, ...getDescendantNames(userCompany.id)] : [];
+            companyNamesToQuery = Array.from(new Set([
+                userCompany.name,
+                ...(currentUser.company && currentUser.company !== userCompany.name ? [currentUser.company] : []),
+                ...getDescendantNames(userCompany.id),
+            ]));
         } else if (currentUser.company) {
-            companyNamesToQuery = [currentUser.company];
+            companyNamesToQuery = userCompany && userCompany.name !== currentUser.company
+                ? [userCompany.name, currentUser.company]
+                : [currentUser.company];
         }
 
         normalizedCompanyNamesToQuery = companyNamesToQuery.map(normalizeName);
@@ -1386,13 +1416,600 @@ export function MasterDataProvider({ children }: { children: ReactNode }) {
   }, [fetchData, toast, data.whatsappTemplates]);
 
 
+  const cascadeRenameCompanyNames = useCallback(async (
+    oldNames: string[],
+    newName: string,
+    targetCompanyId?: string
+  ): Promise<{ updatedCount: number; breakdown: Record<string, number> }> => {
+    if (!db) return { updatedCount: 0, breakdown: {} };
+
+    const cleanOldNames = Array.from(
+      new Set(
+        oldNames.filter(
+          (n) => typeof n === 'string' && n.trim().length > 0 && n.trim().toLowerCase() !== 'global' && n !== newName
+        )
+      )
+    );
+    const oldNamesSet = new Set(cleanOldNames);
+    const normalizedOldNames = Array.from(new Set(cleanOldNames.map(normalizeName).filter(Boolean)));
+    const newNameNormalized = normalizeName(newName);
+
+    const pendingUpdatesMap = new Map<string, { ref: any; payload: Record<string, any>; collectionName: string }>();
+    const queueUpdate = (ref: any, collectionName: string, payload: Record<string, any>) => {
+      const existing = pendingUpdatesMap.get(ref.path);
+      if (existing) {
+        existing.payload = { ...existing.payload, ...payload };
+      } else {
+        pendingUpdatesMap.set(ref.path, { ref, payload, collectionName });
+      }
+    };
+
+    const nameChunks: string[][] = [];
+    for (let i = 0; i < cleanOldNames.length; i += 30) {
+      nameChunks.push(cleanOldNames.slice(i, i + 30));
+    }
+
+    const normChunks: string[][] = [];
+    for (let i = 0; i < normalizedOldNames.length; i += 30) {
+      normChunks.push(normalizedOldNames.slice(i, i + 30));
+    }
+
+    const collectionsWithCompany = [
+      'employees',
+      'departments',
+      'positions',
+      'companyObjectives',
+      'kpiCategories',
+      'kboCategories',
+      'kboSetups',
+      'kpiSetups',
+      'appraisalSetups',
+      'documentTemplates',
+      'kpiData',
+      'okrs',
+      'appraisalTasks',
+      'lmsCourses',
+      'lmsQuizzes',
+      'learningPrograms',
+      'mediaFiles',
+      'emailTemplates',
+      'whatsappTemplates',
+      'collabSpaces',
+      'collabTasks',
+      'documents',
+    ];
+
+    if (nameChunks.length > 0) {
+      await Promise.all(
+        collectionsWithCompany.map(async (collName) => {
+          for (const chunk of nameChunks) {
+            try {
+              const snap = await getDocs(query(collection(db, collName), where('company', 'in', chunk)));
+              snap.docs.forEach((docSnap) => {
+                queueUpdate(docSnap.ref, collName, {
+                  company: newName,
+                  updatedAt: serverTimestamp(),
+                });
+              });
+            } catch (err) {
+              console.warn(`Cascade query skipped/failed on ${collName}:`, err);
+            }
+          }
+        })
+      );
+
+      // kboAssessments: update both company and companyLower
+      try {
+        for (const chunk of nameChunks) {
+          const snap = await getDocs(query(collection(db, 'kboAssessments'), where('company', 'in', chunk)));
+          snap.docs.forEach((docSnap) => {
+            queueUpdate(docSnap.ref, 'kboAssessments', {
+              company: newName,
+              companyLower: newNameNormalized,
+            });
+          });
+        }
+        for (const normChunk of normChunks) {
+          const snap = await getDocs(query(collection(db, 'kboAssessments'), where('companyLower', 'in', normChunk)));
+          snap.docs.forEach((docSnap) => {
+            const docData = docSnap.data();
+            if (oldNamesSet.has(docData.company) || normalizedOldNames.includes(normalizeName(docData.company))) {
+              queueUpdate(docSnap.ref, 'kboAssessments', {
+                company: newName,
+                companyLower: newNameNormalized,
+              });
+            }
+          });
+        }
+      } catch (err) {
+        console.warn('Cascade query failed on kboAssessments:', err);
+      }
+
+      // subscriptionLogs: update companyName by old name or companyId
+      try {
+        for (const chunk of nameChunks) {
+          const snap = await getDocs(query(collection(db, 'subscriptionLogs'), where('companyName', 'in', chunk)));
+          snap.docs.forEach((docSnap) => {
+            queueUpdate(docSnap.ref, 'subscriptionLogs', { companyName: newName });
+          });
+        }
+      } catch (err) {
+        console.warn('Cascade query failed on subscriptionLogs:', err);
+      }
+    }
+
+    if (targetCompanyId) {
+      try {
+        const logsByIdSnap = await getDocs(query(collection(db, 'subscriptionLogs'), where('companyId', '==', targetCompanyId)));
+        logsByIdSnap.docs.forEach((docSnap) => {
+          const docData = docSnap.data();
+          if (docData.companyName !== newName) {
+            queueUpdate(docSnap.ref, 'subscriptionLogs', { companyName: newName });
+          }
+        });
+      } catch (err) {
+        console.warn('Cascade query by companyId failed on subscriptionLogs:', err);
+      }
+    }
+
+    // Also update targetAllocations keys in kpiSetups (for holding setups targeting renamed subsidiaries)
+    if (cleanOldNames.length > 0) {
+      try {
+        const remapIndicators = (indicators: any[] | undefined) => {
+          if (!Array.isArray(indicators)) return { changed: false, list: indicators };
+          let changed = false;
+          const mapped = indicators.map((ind) => {
+            if (!ind?.targetAllocations || typeof ind.targetAllocations !== 'object') return ind;
+            const allocKeys = Object.keys(ind.targetAllocations);
+            const hasOldKey = allocKeys.some((k) => oldNamesSet.has(k));
+            if (!hasOldKey) return ind;
+
+            changed = true;
+            const nextAllocations: Record<string, any> = { ...ind.targetAllocations };
+            for (const key of allocKeys) {
+              if (oldNamesSet.has(key)) {
+                if (!nextAllocations[newName]) {
+                  nextAllocations[newName] = nextAllocations[key];
+                }
+                delete nextAllocations[key];
+              }
+            }
+            return { ...ind, targetAllocations: nextAllocations };
+          });
+          return { changed, list: mapped };
+        };
+
+        let setupsToInspect: Array<{ ref: any; data: KpiSetup }> = [];
+        if (userRole === 'superadmin') {
+          const allSetupsSnap = await getDocs(collection(db, 'kpiSetups'));
+          setupsToInspect = allSetupsSnap.docs.map((d) => ({ ref: d.ref, data: d.data() as KpiSetup }));
+        } else {
+          setupsToInspect = data.kpiSetups.map((s) => ({ ref: doc(db, 'kpiSetups', s.id), data: s }));
+        }
+
+        for (const item of setupsToInspect) {
+          const indRes = remapIndicators(item.data.indicators);
+          const pendingRes = remapIndicators(item.data.pendingIndicators);
+          if (indRes.changed || pendingRes.changed) {
+            const payload: Record<string, any> = { updatedAt: serverTimestamp() };
+            if (indRes.changed) payload.indicators = sanitizeUndefined(indRes.list);
+            if (pendingRes.changed) payload.pendingIndicators = sanitizeUndefined(pendingRes.list);
+            queueUpdate(item.ref, 'kpiSetups', payload);
+          }
+        }
+      } catch (err) {
+        console.warn('Cascade targetAllocations failed on kpiSetups:', err);
+      }
+    }
+
+    const updates = Array.from(pendingUpdatesMap.values());
+    const breakdown: Record<string, number> = {};
+    updates.forEach((u) => {
+      breakdown[u.collectionName] = (breakdown[u.collectionName] || 0) + 1;
+    });
+
+    for (let i = 0; i < updates.length; i += 400) {
+      const batchChunk = updates.slice(i, i + 400);
+      const batch = writeBatch(db);
+      batchChunk.forEach(({ ref, payload }) => batch.update(ref, payload));
+      await batch.commit();
+    }
+
+    return { updatedCount: updates.length, breakdown };
+  }, [data.kpiSetups, userRole]);
+
+  const updateCompany = useCallback(async (id: string, d: Partial<Company>) => {
+    if (!db) return;
+    const existingCompany = data.companies.find((c) => c.id === id);
+    const oldName = existingCompany?.name;
+    const trimmedNewName = typeof d.name === 'string' ? d.name.trim() : undefined;
+    const hasNameChange = Boolean(trimmedNewName && oldName !== undefined && trimmedNewName !== oldName);
+    const payload: Partial<Company> = hasNameChange ? { ...d, name: trimmedNewName } : d;
+
+    await updateDocAndUpdateState<Company>('companies', id, payload, 'companies', hasNameChange);
+
+    if (hasNameChange && oldName && trimmedNewName) {
+      try {
+        const { updatedCount } = await cascadeRenameCompanyNames([oldName], trimmedNewName, id);
+        if (currentUser?.company === oldName) {
+          await refreshCurrentUser();
+        }
+        await fetchData(true);
+        toast({
+          title: 'Perusahaan & Data Terkait Diperbarui',
+          description: `Nama "${oldName}" diubah ke "${trimmedNewName}". ${updatedCount} data terkait ikut disinkronkan.`,
+        });
+      } catch (err: any) {
+        console.error('Error cascading company rename:', err);
+        toast({
+          variant: 'destructive',
+          title: 'Perusahaan Diperbarui, Sebagian Sinkronisasi Gagal',
+          description: err?.message || 'Gunakan fitur Migrasi Nama Perusahaan untuk menyambungkan sisa data.',
+        });
+      }
+    }
+  }, [data.companies, updateDocAndUpdateState, cascadeRenameCompanyNames, currentUser, refreshCurrentUser, fetchData, toast]);
+
+  const relinkCompanyData = useCallback(async (oldNames: string[], targetCompanyId: string) => {
+    if (!db) return { updatedCount: 0, breakdown: {} };
+    let targetCompany = data.companies.find((c) => c.id === targetCompanyId);
+    if (!targetCompany) {
+      const snap = await getDoc(doc(db, 'companies', targetCompanyId));
+      if (snap.exists()) {
+        targetCompany = { id: snap.id, ...snap.data() } as Company;
+      }
+    }
+    if (!targetCompany) {
+      throw new Error('Perusahaan tujuan tidak ditemukan.');
+    }
+
+    const result = await cascadeRenameCompanyNames(oldNames, targetCompany.name, targetCompany.id);
+    if (currentUser?.company && oldNames.includes(currentUser.company)) {
+      await refreshCurrentUser();
+    }
+    await fetchData(true);
+    toast({
+      title: 'Migrasi Data Perusahaan Selesai',
+      description: `${result.updatedCount} data lama berhasil disambungkan ke "${targetCompany.name}".`,
+    });
+    return result;
+  }, [data.companies, cascadeRenameCompanyNames, currentUser, refreshCurrentUser, fetchData, toast]);
+
+  const splitCompanyData = useCallback(async (input: SplitCompanyDataInput) => {
+    if (!db) return { updatedCount: 0, createdCount: 0, breakdown: {} };
+
+    const resolveCompany = async (companyId: string) => {
+      const local = data.companies.find((c) => c.id === companyId);
+      if (local) return local;
+      const snap = await getDoc(doc(db, 'companies', companyId));
+      if (snap.exists()) return { id: snap.id, ...snap.data() } as Company;
+      return undefined;
+    };
+
+    const [sourceCompany, targetCompany] = await Promise.all([
+      resolveCompany(input.sourceCompanyId),
+      resolveCompany(input.targetCompanyId),
+    ]);
+
+    if (!sourceCompany || !targetCompany) {
+      throw new Error('Perusahaan sumber atau tujuan tidak ditemukan.');
+    }
+    if (sourceCompany.id === targetCompany.id) {
+      throw new Error('Perusahaan sumber dan tujuan tidak boleh sama.');
+    }
+
+    const sourceName = sourceCompany.name;
+    const sourceNorm = normalizeName(sourceName);
+    const targetName = targetCompany.name;
+    const targetNorm = normalizeName(targetName);
+
+    const pendingUpdatesMap = new Map<string, { ref: any; payload: Record<string, any>; collectionName: string }>();
+    const pendingCreates: Array<{ collectionName: string; payload: Record<string, any> }> = [];
+
+    const queueUpdate = (ref: any, collectionName: string, payload: Record<string, any>) => {
+      const existing = pendingUpdatesMap.get(ref.path);
+      if (existing) {
+        existing.payload = { ...existing.payload, ...payload };
+      } else {
+        pendingUpdatesMap.set(ref.path, { ref, payload, collectionName });
+      }
+    };
+
+    const queueCreate = (collectionName: string, payload: Record<string, any>) => {
+      pendingCreates.push({ collectionName, payload });
+    };
+
+    const queueByIds = (collName: string, ids: string[] | undefined, extraPayload: Record<string, any> = {}) => {
+      if (!ids || ids.length === 0) return;
+      Array.from(new Set(ids)).forEach((id) => {
+        queueUpdate(doc(db, collName, id), collName, {
+          company: targetName,
+          ...extraPayload,
+          updatedAt: serverTimestamp(),
+        });
+      });
+    };
+
+    const employeeIds = Array.from(new Set(input.employeeIds || []));
+    const departmentIds = Array.from(new Set(input.departmentIds || []));
+    const positionIds = Array.from(new Set(input.positionIds || []));
+    const collabSpaceIds = Array.from(new Set(input.collabSpaceIds || []));
+
+    queueByIds('employees', employeeIds, { isHolding: Boolean(targetCompany.isHolding) });
+    queueByIds('departments', departmentIds);
+    queueByIds('positions', positionIds);
+    queueByIds('kpiSetups', input.kpiSetupIds, { isHolding: Boolean(targetCompany.isHolding) });
+    queueByIds('kboSetups', input.kboSetupIds);
+    queueByIds('appraisalSetups', input.appraisalSetupIds);
+    queueByIds('companyObjectives', input.companyObjectiveIds);
+    queueByIds('kpiCategories', input.kpiCategoryIds);
+    queueByIds('kboCategories', input.kboCategoryIds);
+    queueByIds('documentTemplates', input.documentTemplateIds);
+    queueByIds('lmsCourses', input.courseIds);
+    queueByIds('lmsQuizzes', input.quizIds);
+    queueByIds('learningPrograms', input.learningProgramIds);
+    queueByIds('collabSpaces', collabSpaceIds);
+
+    // Move tasks inside moved CollabSpaces
+    if (collabSpaceIds.length > 0) {
+      for (let i = 0; i < collabSpaceIds.length; i += 30) {
+        const chunk = collabSpaceIds.slice(i, i + 30);
+        try {
+          const snap = await getDocs(query(collection(db, 'collabTasks'), where('spaceId', 'in', chunk)));
+          snap.docs.forEach((docSnap) => {
+            const docData = docSnap.data();
+            if (!docData.company || docData.company === sourceName) {
+              queueUpdate(docSnap.ref, 'collabTasks', {
+                company: targetName,
+                updatedAt: serverTimestamp(),
+              });
+            }
+          });
+        } catch (err) {
+          console.warn('Split collabTasks by spaceId skipped:', err);
+        }
+      }
+    }
+
+    // Cascade all employee-owned records when employees are moved
+    if (input.cascadeEmployeeData !== false && employeeIds.length > 0) {
+      const empChunks: string[][] = [];
+      for (let i = 0; i < employeeIds.length; i += 30) {
+        empChunks.push(employeeIds.slice(i, i + 30));
+      }
+
+      await Promise.all(
+        empChunks.map(async (chunk) => {
+          const queries: Array<Promise<void>> = [
+            getDocs(query(collection(db, 'kpiData'), where('employeeId', 'in', chunk))).then((snap) => {
+              snap.docs.forEach((docSnap) => {
+                const d = docSnap.data();
+                if (!d.company || d.company === sourceName) {
+                  queueUpdate(docSnap.ref, 'kpiData', { company: targetName, updatedAt: serverTimestamp() });
+                }
+              });
+            }).catch((e) => console.warn('Split kpiData failed:', e)),
+
+            getDocs(query(collection(db, 'okrs'), where('ownerId', 'in', chunk))).then((snap) => {
+              snap.docs.forEach((docSnap) => {
+                const d = docSnap.data();
+                if (!d.company || d.company === sourceName) {
+                  queueUpdate(docSnap.ref, 'okrs', { company: targetName, updatedAt: serverTimestamp() });
+                }
+              });
+            }).catch((e) => console.warn('Split okrs failed:', e)),
+
+            getDocs(query(collection(db, 'kboAssessments'), where('subjectId', 'in', chunk))).then((snap) => {
+              snap.docs.forEach((docSnap) => {
+                const d = docSnap.data();
+                if (!d.company || d.company === sourceName || normalizeName(d.companyLower) === sourceNorm) {
+                  queueUpdate(docSnap.ref, 'kboAssessments', { company: targetName, companyLower: targetNorm });
+                }
+              });
+            }).catch((e) => console.warn('Split kboAssessments failed:', e)),
+
+            getDocs(query(collection(db, 'appraisalTasks'), where('subjectId', 'in', chunk))).then((snap) => {
+              snap.docs.forEach((docSnap) => {
+                const d = docSnap.data();
+                if (!d.company || d.company === sourceName) {
+                  queueUpdate(docSnap.ref, 'appraisalTasks', { company: targetName, updatedAt: serverTimestamp() });
+                }
+              });
+            }).catch((e) => console.warn('Split appraisalTasks failed:', e)),
+
+            getDocs(query(collection(db, 'documents'), where('employeeId', 'in', chunk))).then((snap) => {
+              snap.docs.forEach((docSnap) => {
+                const d = docSnap.data();
+                if (!d.company || d.company === sourceName) {
+                  queueUpdate(docSnap.ref, 'documents', { company: targetName, updatedAt: serverTimestamp() });
+                }
+              });
+            }).catch((e) => console.warn('Split documents failed:', e)),
+
+            getDocs(query(collection(db, 'mediaFiles'), where('uploadedBy', 'in', chunk))).then((snap) => {
+              snap.docs.forEach((docSnap) => {
+                const d = docSnap.data();
+                if (!d.company || d.company === sourceName) {
+                  queueUpdate(docSnap.ref, 'mediaFiles', { company: targetName, updatedAt: serverTimestamp() });
+                }
+              });
+            }).catch((e) => console.warn('Split mediaFiles failed:', e)),
+
+            getDocs(query(collection(db, 'collabTasks'), where('assigneeId', 'in', chunk))).then((snap) => {
+              snap.docs.forEach((docSnap) => {
+                const d = docSnap.data();
+                if (!d.company || d.company === sourceName) {
+                  queueUpdate(docSnap.ref, 'collabTasks', { company: targetName, updatedAt: serverTimestamp() });
+                }
+              });
+            }).catch((e) => console.warn('Split collabTasks failed:', e)),
+          ];
+          await Promise.all(queries);
+        })
+      );
+    }
+
+    // Smart org-structure synchronization for moved employees
+    if (input.autoEnsureOrgStructure !== false && employeeIds.length > 0) {
+      const movedEmpSet = new Set(employeeIds);
+      const movedEmployees = data.employees.filter((e) => movedEmpSet.has(e.id));
+      const remainingSourceEmployees = data.employees.filter(
+        (e) => e.company === sourceName && !movedEmpSet.has(e.id)
+      );
+
+      const explicitlyMovedDeptSet = new Set(departmentIds);
+      const explicitlyMovedPosSet = new Set(positionIds);
+
+      const remainingDeptNames = new Set(
+        remainingSourceEmployees.map((e) => e.department).filter(Boolean)
+      );
+      const remainingPosKeys = new Set(
+        remainingSourceEmployees
+          .filter((e) => e.department && e.position)
+          .map((e) => `${e.department}::${e.position}`)
+      );
+
+      const targetDeptNames = new Set([
+        ...data.departments.filter((d) => d.company === targetName).map((d) => d.name),
+        ...data.departments.filter((d) => explicitlyMovedDeptSet.has(d.id)).map((d) => d.name),
+      ]);
+      const neededDeptNames = Array.from(
+        new Set(movedEmployees.map((e) => e.department).filter(Boolean))
+      );
+
+      for (const deptName of neededDeptNames) {
+        if (targetDeptNames.has(deptName)) continue;
+        const sourceDeptMatches = data.departments.filter(
+          (d) => d.company === sourceName && d.name === deptName && !explicitlyMovedDeptSet.has(d.id)
+        );
+        if (sourceDeptMatches.length >= 2 || (sourceDeptMatches.length >= 1 && !remainingDeptNames.has(deptName))) {
+          const docToMove = sourceDeptMatches[0];
+          queueUpdate(doc(db, 'departments', docToMove.id), 'departments', {
+            company: targetName,
+            updatedAt: serverTimestamp(),
+          });
+          explicitlyMovedDeptSet.add(docToMove.id);
+        } else {
+          queueCreate('departments', {
+            name: deptName,
+            company: targetName,
+            createdAt: serverTimestamp(),
+          });
+        }
+        targetDeptNames.add(deptName);
+      }
+
+      const targetPosKeys = new Set([
+        ...data.positions
+          .filter((p) => p.company === targetName)
+          .map((p) => `${p.department}::${p.name}`),
+        ...data.positions
+          .filter((p) => explicitlyMovedPosSet.has(p.id))
+          .map((p) => `${p.department}::${p.name}`),
+      ]);
+      const neededPosMap = new Map<string, { department: string; name: string }>();
+      movedEmployees.forEach((e) => {
+        if (e.department && e.position) {
+          const key = `${e.department}::${e.position}`;
+          if (!neededPosMap.has(key)) {
+            neededPosMap.set(key, { department: e.department, name: e.position });
+          }
+        }
+      });
+
+      for (const [key, posInfo] of neededPosMap.entries()) {
+        if (targetPosKeys.has(key)) continue;
+        const sourcePosMatches = data.positions.filter(
+          (p) =>
+            p.company === sourceName &&
+            p.department === posInfo.department &&
+            p.name === posInfo.name &&
+            !explicitlyMovedPosSet.has(p.id)
+        );
+        if (sourcePosMatches.length >= 2 || (sourcePosMatches.length >= 1 && !remainingPosKeys.has(key))) {
+          const docToMove = sourcePosMatches[0];
+          queueUpdate(doc(db, 'positions', docToMove.id), 'positions', {
+            company: targetName,
+            updatedAt: serverTimestamp(),
+          });
+          explicitlyMovedPosSet.add(docToMove.id);
+        } else {
+          queueCreate('positions', {
+            department: posInfo.department,
+            name: posInfo.name,
+            company: targetName,
+            createdAt: serverTimestamp(),
+          });
+        }
+        targetPosKeys.add(key);
+      }
+    }
+
+    const updates = Array.from(pendingUpdatesMap.values());
+    const breakdown: Record<string, number> = {};
+    updates.forEach((u) => {
+      breakdown[u.collectionName] = (breakdown[u.collectionName] || 0) + 1;
+    });
+    pendingCreates.forEach((c) => {
+      const key = `${c.collectionName} (baru)`;
+      breakdown[key] = (breakdown[key] || 0) + 1;
+    });
+
+    type BatchOp =
+      | { type: 'update'; ref: any; payload: Record<string, any> }
+      | { type: 'create'; collectionName: string; payload: Record<string, any> };
+
+    const allOps: BatchOp[] = [
+      ...updates.map((u) => ({ type: 'update' as const, ref: u.ref, payload: u.payload })),
+      ...pendingCreates.map((c) => ({ type: 'create' as const, collectionName: c.collectionName, payload: c.payload })),
+    ];
+
+    for (let i = 0; i < allOps.length; i += 400) {
+      const chunk = allOps.slice(i, i + 400);
+      const batch = writeBatch(db);
+      chunk.forEach((op) => {
+        if (op.type === 'update') {
+          batch.update(op.ref, op.payload);
+        } else {
+          const newRef = doc(collection(db, op.collectionName));
+          batch.set(newRef, op.payload);
+        }
+      });
+      await batch.commit();
+    }
+
+    if (currentUser?.id && employeeIds.includes(currentUser.id)) {
+      await refreshCurrentUser();
+    }
+    await fetchData(true);
+
+    toast({
+      title: 'Pemisahan Data Perusahaan Selesai',
+      description: `${updates.length} data dipindahkan dan ${pendingCreates.length} struktur pelengkap dibuat di "${targetName}".`,
+    });
+
+    return { updatedCount: updates.length, createdCount: pendingCreates.length, breakdown };
+  }, [
+    data.companies,
+    data.employees,
+    data.departments,
+    data.positions,
+    currentUser,
+    refreshCurrentUser,
+    fetchData,
+    toast,
+  ]);
+
+
   const value: MasterDataContextType = {
     ...data,
     updateEnrollmentInContext,
     fetchData,
     isLoading,
     addCompany: (d: Omit<Company, 'id'>) => addDocAndUpdateState<Company>('companies', d, 'companies'),
-    updateCompany: (id: string, d: Partial<Company>) => updateDocAndUpdateState<Company>('companies', id, d, 'companies'),
+    updateCompany,
+    relinkCompanyData,
+    splitCompanyData,
     deleteCompany: async (id: string) => {
         await deleteDocsAndUpdateState('companies', [id], 'companies');
     },

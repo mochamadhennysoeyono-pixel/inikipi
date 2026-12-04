@@ -182,17 +182,33 @@ export function KpiSetupSheet({ isOpen, onOpenChange, setup, isCloning = false, 
 
   const filteredDepartmentOptions: Department[] = useMemo(() => {
     if (!companyForSetup) return [];
-    return departments.filter(d => d.company === companyForSetup);
+    const unique = new Map<string, Department>();
+    departments
+      .filter(d => d.company === companyForSetup && d.name)
+      .forEach(d => {
+        if (!unique.has(d.name)) unique.set(d.name, d);
+      });
+    return Array.from(unique.values());
   }, [companyForSetup, departments]);
   
   const filteredPositionOptions: Position[] = useMemo(() => {
     if (!departmentForSetup) return [];
-    return positions.filter(p => p.company === companyForSetup && p.department === departmentForSetup);
+    const unique = new Map<string, Position>();
+    positions
+      .filter(p => p.company === companyForSetup && p.department === departmentForSetup && p.name)
+      .forEach(p => {
+        if (!unique.has(p.name)) unique.set(p.name, p);
+      });
+    return Array.from(unique.values());
   }, [departmentForSetup, companyForSetup, positions]);
   
    const filteredCategoryOptions = useMemo(() => {
-    const customCats = kpiCategories.filter(c => (c.company === companyForSetup && c.status === 'Aktif'));
-    return [...DEFAULT_KPI_CATEGORIES, ...customCats];
+    const customCats = kpiCategories.filter(c => (c.company === companyForSetup && c.status === 'Aktif' && c.name));
+    const unique = new Map<string, (typeof DEFAULT_KPI_CATEGORIES)[number] | (typeof customCats)[number]>();
+    [...DEFAULT_KPI_CATEGORIES, ...customCats].forEach(c => {
+      if (c.name && !unique.has(c.name)) unique.set(c.name, c);
+    });
+    return Array.from(unique.values());
   }, [kpiCategories, companyForSetup]);
   
   const isSupervisorOrManager = levelForSetup === 'Supervisor' || levelForSetup === 'Manager' || levelForSetup === 'Direktur';
@@ -502,8 +518,8 @@ export function KpiSetupSheet({ isOpen, onOpenChange, setup, isCloning = false, 
                                           </SelectTrigger>
                                       </FormControl>
                                       <SelectContent>
-                                          {filteredCompanyOptions.map(c => (
-                                              <SelectItem key={c.id} value={c.name}>{c.name}</SelectItem>
+                                          {filteredCompanyOptions.map((c, idx) => (
+                                              <SelectItem key={`${c.id}-${idx}`} value={c.name}>{c.name}</SelectItem>
                                           ))}
                                       </SelectContent>
                                   </Select>
@@ -547,8 +563,8 @@ export function KpiSetupSheet({ isOpen, onOpenChange, setup, isCloning = false, 
                                         </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
-                                        {filteredDepartmentOptions.map(d => (
-                                            <SelectItem key={d.id} value={d.name}>{d.name}</SelectItem>
+                                        {filteredDepartmentOptions.map((d, idx) => (
+                                            <SelectItem key={`${d.id}-${idx}`} value={d.name}>{d.name}</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>
@@ -569,8 +585,8 @@ export function KpiSetupSheet({ isOpen, onOpenChange, setup, isCloning = false, 
                                         </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
-                                        {filteredPositionOptions.map(p => (
-                                            <SelectItem key={p.id} value={p.name}>{p.name}</SelectItem>
+                                        {filteredPositionOptions.map((p, idx) => (
+                                            <SelectItem key={`${p.id}-${idx}`} value={p.name}>{p.name}</SelectItem>
                                         ))}
                                     </SelectContent>
                                 </Select>

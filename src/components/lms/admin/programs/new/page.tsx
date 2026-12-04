@@ -391,8 +391,14 @@ export function ProgramForm({ program }: { program?: LearningProgram }) {
     };
   }, [watchedCompany, currentUser?.company, courses, quizzes]);
 
-  const departmentOptions = React.useMemo(() => departments.filter(d => d.company === watchedCompany).map(d => ({ label: d.name, value: d.name })), [departments, watchedCompany]);
-  const positionOptions = React.useMemo(() => positions.filter(p => p.company === watchedCompany).map(p => ({ label: p.name, value: p.name })), [positions, watchedCompany]);
+  const departmentOptions = React.useMemo(() => {
+    const uniqueNames = [...new Set(departments.filter(d => d.company === watchedCompany).map(d => d.name).filter(Boolean))];
+    return uniqueNames.map(name => ({ label: name, value: name }));
+  }, [departments, watchedCompany]);
+  const positionOptions = React.useMemo(() => {
+    const uniqueNames = [...new Set(positions.filter(p => p.company === watchedCompany).map(p => p.name).filter(Boolean))];
+    return uniqueNames.map(name => ({ label: name, value: name }));
+  }, [positions, watchedCompany]);
   const employeeOptions = React.useMemo(() => employees.filter(e => e.company === watchedCompany && e.status === 'Aktif').map(e => ({ label: e.name, value: e.id })), [employees, watchedCompany]);
   const levelOptions: {label: string, value: Employee['level']}[] = [ { label: 'Direktur', value: 'Direktur' }, { label: 'Manager', value: 'Manager' }, { label: 'Supervisor', value: 'Supervisor' }, { label: 'Staff', value: 'Staff' }];
 

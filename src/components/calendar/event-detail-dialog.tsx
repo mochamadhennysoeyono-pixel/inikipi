@@ -64,8 +64,8 @@ export function EventDetailDialog({ isOpen, onOpenChange, event }: EventDetailDi
         <div className="max-h-[60vh] -mx-6">
             <ScrollArea className="h-full px-6">
                 <div className="space-y-4 py-4">
-                    {groupedSources.map(group => (
-                        <div key={group.company} className="border rounded-lg">
+                    {groupedSources.map((group, groupIdx) => (
+                        <div key={`${group.company}-${groupIdx}`} className="border rounded-lg">
                             <div className="p-3 bg-muted/50 font-semibold flex items-center gap-2">
                                 <Building className="h-4 w-4 text-muted-foreground"/> {group.company}
                             </div>
@@ -77,12 +77,12 @@ export function EventDetailDialog({ isOpen, onOpenChange, event }: EventDetailDi
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {Object.entries(group.departments).map(([dept, positions]) => (
-                                        <TableRow key={dept}>
+                                    {Object.entries(group.departments).map(([dept, positions], deptIdx) => (
+                                        <TableRow key={`${dept}-${deptIdx}`}>
                                             <TableCell className="font-medium align-top">{dept}</TableCell>
                                             <TableCell>
                                                 <div className="flex flex-col gap-1">
-                                                    {positions.map(pos => <Badge key={pos} variant="outline">{pos}</Badge>)}
+                                                    {positions.map((pos, posIdx) => <Badge key={`${pos}-${posIdx}`} variant="outline">{pos}</Badge>)}
                                                 </div>
                                             </TableCell>
                                         </TableRow>

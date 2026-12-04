@@ -45,6 +45,6 @@ if (!admin.apps.length) {
   }
 }
 
-export const db = admin.firestore();
-export const auth = admin.auth();
+export const db = (admin.apps.length ? admin.firestore() : null) as admin.firestore.Firestore;
+export const auth = (admin.apps.length ? admin.auth() : null) as admin.auth.Auth;
 export const adminApp = admin;

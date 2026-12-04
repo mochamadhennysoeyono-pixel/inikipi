@@ -97,7 +97,7 @@ export default function LmsGlobalCatalogPage() {
                             <CardHeader>
                                 <CardTitle className="text-base font-semibold">{course.title}</CardTitle>
                                 <div className="flex flex-wrap gap-1 pt-1">
-                                {course.categories?.map(cat => <Badge key={cat} variant="secondary">{cat}</Badge>)}
+                                {course.categories?.map((cat, idx) => <Badge key={`${cat}-${idx}`} variant="secondary">{cat}</Badge>)}
                                 </div>
                             </CardHeader>
                             <CardContent className="flex-grow">

@@ -230,11 +230,11 @@ export default function BulkInputSection() {
                     </Select>
                     <Select value={selectedDepartment} onValueChange={setSelectedDepartment} disabled={!selectedCompany}>
                         <SelectTrigger><SelectValue placeholder="Pilih Departemen" /></SelectTrigger>
-                        <SelectContent>{departmentOptions.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}</SelectContent>
+                        <SelectContent>{departmentOptions.map((d, idx) => <SelectItem key={`${d}-${idx}`} value={d}>{d}</SelectItem>)}</SelectContent>
                     </Select>
                     <Select value={selectedPosition} onValueChange={setSelectedPosition} disabled={!selectedDepartment}>
                         <SelectTrigger><SelectValue placeholder="Pilih Jabatan" /></SelectTrigger>
-                        <SelectContent>{positionOptions.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}</SelectContent>
+                        <SelectContent>{positionOptions.map((p, idx) => <SelectItem key={`${p}-${idx}`} value={p}>{p}</SelectItem>)}</SelectContent>
                     </Select>
                 </div>
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

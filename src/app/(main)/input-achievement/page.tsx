@@ -883,7 +883,7 @@ function InputAchievementContent() {
                       <SelectValue placeholder="Pilih departemen" />
                     </SelectTrigger>
                     <SelectContent>
-                      {departmentOptions.map(dep => <SelectItem key={dep} value={dep}>{dep}</SelectItem>)}
+                      {departmentOptions.map((dep, idx) => <SelectItem key={`${dep}-${idx}`} value={dep}>{dep}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
@@ -894,7 +894,7 @@ function InputAchievementContent() {
                       <SelectValue placeholder="Pilih jabatan" />
                     </SelectTrigger>
                     <SelectContent>
-                      {positionOptions.map(pos => <SelectItem key={pos} value={pos}>{pos}</SelectItem>)}
+                      {positionOptions.map((pos, idx) => <SelectItem key={`${pos}-${idx}`} value={pos}>{pos}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
@@ -918,7 +918,7 @@ function InputAchievementContent() {
                   <Label htmlFor="position-manager">Jabatan Tim</Label>
                   <Select value={selectedPosition ?? ""} onValueChange={handlePositionChange}>
                     <SelectTrigger id="position-manager"><SelectValue placeholder="Pilih Jabatan" /></SelectTrigger>
-                    <SelectContent>{positionOptions.map((pos) => (<SelectItem key={pos} value={pos}>{pos}</SelectItem>))}</SelectContent>
+                    <SelectContent>{positionOptions.map((pos, idx) => (<SelectItem key={`${pos}-${idx}`} value={pos}>{pos}</SelectItem>))}</SelectContent>
                   </Select>
                 </div>
                  <div>

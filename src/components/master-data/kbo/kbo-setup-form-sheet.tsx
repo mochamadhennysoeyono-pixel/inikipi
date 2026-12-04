@@ -159,12 +159,24 @@ export function KboSetupFormSheet({ isOpen, onOpenChange, setup, isCloning, onSa
 
   const departmentOptions = useMemo(() => {
     if (!companyForForm) return [];
-    return departments.filter(d => d.company === companyForForm);
+    const unique = new Map<string, (typeof departments)[number]>();
+    departments
+      .filter(d => d.company === companyForForm && d.name)
+      .forEach(d => {
+        if (!unique.has(d.name)) unique.set(d.name, d);
+      });
+    return Array.from(unique.values());
   }, [departments, companyForForm]);
 
   const positionOptions = useMemo(() => {
     if (!departmentForForm) return [];
-    return positions.filter(p => p.company === companyForForm && p.department === departmentForForm);
+    const unique = new Map<string, (typeof positions)[number]>();
+    positions
+      .filter(p => p.company === companyForForm && p.department === departmentForForm && p.name)
+      .forEach(p => {
+        if (!unique.has(p.name)) unique.set(p.name, p);
+      });
+    return Array.from(unique.values());
   }, [positions, companyForForm, departmentForForm]);
 
   const { reset, setValue, getValues } = form;
@@ -314,7 +326,7 @@ export function KboSetupFormSheet({ isOpen, onOpenChange, setup, isCloning, onSa
                               <FormLabel>Target Departemen</FormLabel>
                               <Select onValueChange={field.onChange} value={field.value} disabled={!companyForForm}><FormControl><SelectTrigger><SelectValue placeholder="Pilih Departemen" /></SelectTrigger></FormControl>
                                 <SelectContent>
-                                    {departmentOptions.map(d => <SelectItem key={d.id} value={d.name}>{d.name}</SelectItem>)}
+                                    {departmentOptions.map((d, idx) => <SelectItem key={`${d.id}-${idx}`} value={d.name}>{d.name}</SelectItem>)}
                                 </SelectContent>
                               </Select><FormMessage />
                             </FormItem>
@@ -324,7 +336,7 @@ export function KboSetupFormSheet({ isOpen, onOpenChange, setup, isCloning, onSa
                               <FormLabel>Target Jabatan</FormLabel>
                               <Select onValueChange={field.onChange} value={field.value} disabled={!departmentForForm}><FormControl><SelectTrigger><SelectValue placeholder="Pilih Jabatan" /></SelectTrigger></FormControl>
                                 <SelectContent>
-                                    {positionOptions.map(p => <SelectItem key={p.id} value={p.name}>{p.name}</SelectItem>)}
+                                    {positionOptions.map((p, idx) => <SelectItem key={`${p.id}-${idx}`} value={p.name}>{p.name}</SelectItem>)}
                                 </SelectContent>
                               </Select><FormMessage />
                             </FormItem>

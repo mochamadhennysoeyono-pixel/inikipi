@@ -801,8 +801,8 @@ export function TaskDetailDialog({ isOpen, onOpenChange, taskId, space }: TaskDe
                                 <div className="space-y-3">
                                     <h4 className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">LABEL</h4>
                                     <div className="flex items-center gap-1.5 flex-wrap min-h-9">
-                                        {(task.labels || []).map(label => (
-                                            <Badge key={label} variant="secondary" className="text-[10px] h-7 px-2 font-bold bg-primary/10 text-primary border-none">
+                                        {(task.labels || []).map((label, idx) => (
+                                            <Badge key={`${label}-${idx}`} variant="secondary" className="text-[10px] h-7 px-2 font-bold bg-primary/10 text-primary border-none">
                                                 {label}
                                             </Badge>
                                         ))}
@@ -839,8 +839,8 @@ export function TaskDetailDialog({ isOpen, onOpenChange, taskId, space }: TaskDe
                                                     <p className="text-[10px] uppercase font-black opacity-60 mb-2">Label Aktif</p>
                                                     <div className="flex flex-wrap gap-1.5">
                                                         {(task.labels || []).length > 0 ? (
-                                                            (task.labels || []).map(label => (
-                                                                <Badge key={label} variant="secondary" className="text-[9px] h-6 pl-2 pr-1 font-bold bg-primary/10 text-primary border-none gap-1">
+                                                            (task.labels || []).map((label, idx) => (
+                                                                <Badge key={`${label}-${idx}`} variant="secondary" className="text-[9px] h-6 pl-2 pr-1 font-bold bg-primary/10 text-primary border-none gap-1">
                                                                     {label}
                                                                     <button 
                                                                         type="button" 

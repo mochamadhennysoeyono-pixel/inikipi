@@ -29,9 +29,11 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { PlusCircle, MoreHorizontal, Building, ChevronDown, Trash2, Search, Crown, Users, Eye, Sparkles, Pencil, GitMerge } from "lucide-react";
+import { PlusCircle, MoreHorizontal, Building, ChevronDown, Trash2, Search, Crown, Users, Eye, Sparkles, Pencil, GitMerge, Link2, ArrowRightLeft } from "lucide-react";
 import type { Company, Employee } from "@/types";
 import { CompanyFormSheet } from "@/components/master-data/company/company-form-sheet";
+import { RelinkCompanyDialog } from "@/components/master-data/company/relink-company-dialog";
+import { SplitCompanyDialog } from "@/components/master-data/company/split-company-dialog";
 import { DeleteConfirmationDialog } from "@/components/master-data/delete-confirmation-dialog";
 import { useMasterData } from "@/contexts/master-data-context";
 import { useToast } from "@/hooks/use-toast";
@@ -46,6 +48,11 @@ export default function CompanyPage() {
   const [selectedCompany, setSelectedCompany] = useState<Company | undefined>(undefined);
   const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [companyToDelete, setCompanyToDelete] = useState<Company | null>(null);
+  const [isRelinkDialogOpen, setRelinkDialogOpen] = useState(false);
+  const [relinkTargetCompany, setRelinkTargetCompany] = useState<Company | undefined>(undefined);
+  const [isSplitDialogOpen, setSplitDialogOpen] = useState(false);
+  const [splitSourceCompany, setSplitSourceCompany] = useState<Company | undefined>(undefined);
+  const [splitTargetCompany, setSplitTargetCompany] = useState<Company | undefined>(undefined);
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const { toast } = useToast();
   
@@ -175,6 +182,35 @@ export default function CompanyPage() {
                     </DropdownMenuContent>
                 </DropdownMenu>
                 )}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-9 gap-1"
+                  onClick={() => {
+                    setSplitSourceCompany(undefined);
+                    setSplitTargetCompany(undefined);
+                    setSplitDialogOpen(true);
+                  }}
+                >
+                  <ArrowRightLeft className="h-3.5 w-3.5" />
+                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                    Pisahkan Data
+                  </span>
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-9 gap-1"
+                  onClick={() => {
+                    setRelinkTargetCompany(undefined);
+                    setRelinkDialogOpen(true);
+                  }}
+                >
+                  <Link2 className="h-3.5 w-3.5" />
+                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                    Migrasi Data Lama
+                  </span>
+                </Button>
                 <Button size="sm" className="h-9 gap-1 shadow-md" onClick={handleAddCompany}>
                   <PlusCircle className="h-3.5 w-3.5" />
                   <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
@@ -327,6 +363,30 @@ export default function CompanyPage() {
                             <DropdownMenuItem onClick={() => handleEditCompany(company)} className="cursor-pointer">
                                 <Pencil className="mr-2 h-4 w-4"/> Edit Identitas
                             </DropdownMenuItem>
+                            <DropdownMenuItem
+                                onClick={() => {
+                                    setRelinkTargetCompany(company);
+                                    setRelinkDialogOpen(true);
+                                }}
+                                className="cursor-pointer"
+                            >
+                                <Link2 className="mr-2 h-4 w-4"/> Sambungkan Data Lama
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                                onClick={() => {
+                                    if (company.parentId) {
+                                        setSplitSourceCompany(undefined);
+                                        setSplitTargetCompany(company);
+                                    } else {
+                                        setSplitSourceCompany(company);
+                                        setSplitTargetCompany(undefined);
+                                    }
+                                    setSplitDialogOpen(true);
+                                }}
+                                className="cursor-pointer"
+                            >
+                                <ArrowRightLeft className="mr-2 h-4 w-4"/> {company.parentId ? 'Pisahkan Data ke Sini' : 'Pisahkan Data ke Perusahaan Lain'}
+                            </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem className="text-destructive cursor-pointer" onClick={() => openDeleteDialog(company)}>
                                 <Trash2 className="mr-2 h-4 w-4"/> Hapus Perusahaan
@@ -356,6 +416,17 @@ export default function CompanyPage() {
         onOpenChange={setSheetOpen} 
         company={selectedCompany} 
         onSave={handleSaveCompany}
+      />
+      <RelinkCompanyDialog
+        isOpen={isRelinkDialogOpen}
+        onOpenChange={setRelinkDialogOpen}
+        initialTargetCompany={relinkTargetCompany}
+      />
+      <SplitCompanyDialog
+        isOpen={isSplitDialogOpen}
+        onOpenChange={setSplitDialogOpen}
+        initialSourceCompany={splitSourceCompany}
+        initialTargetCompany={splitTargetCompany}
       />
       <DeleteConfirmationDialog
         isOpen={isDeleteDialogOpen}

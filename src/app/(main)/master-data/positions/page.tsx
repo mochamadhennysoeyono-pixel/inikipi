@@ -27,7 +27,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { PlusCircle, MoreHorizontal, Briefcase, ChevronDown, Trash2 } from "lucide-react";
+import { PlusCircle, MoreHorizontal, Briefcase, ChevronDown, Trash2, Search, X } from "lucide-react";
 import type { Position, Company, Department } from "@/types";
 import { PositionFormDialog } from "@/components/master-data/positions/position-form-dialog";
 import { DeleteConfirmationDialog } from "@/components/master-data/delete-confirmation-dialog";
@@ -35,6 +35,7 @@ import { useMasterData } from "@/contexts/master-data-context";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/auth-context";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 
 export default function PositionsPage() {
   const { positions, addPosition, updatePosition, deletePositions, companies, departments } = useMasterData();
@@ -47,6 +48,7 @@ export default function PositionsPage() {
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const { toast } = useToast();
   const [selectedCompanyFilter, setSelectedCompanyFilter] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useState<string>('');
 
   const userCompany = useMemo(() => {
     return companies.find(c => c.name === currentUser?.company);
@@ -76,9 +78,18 @@ export default function PositionsPage() {
     if (selectedCompanyFilter !== 'all') {
       pos = pos.filter(p => p.company === selectedCompanyFilter);
     }
+
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+    if (normalizedSearch) {
+      pos = pos.filter(p =>
+        p.name?.toLowerCase().includes(normalizedSearch) ||
+        p.department?.toLowerCase().includes(normalizedSearch) ||
+        p.company?.toLowerCase().includes(normalizedSearch)
+      );
+    }
     
     return pos;
-  }, [positions, manageableCompanyNames, selectedCompanyFilter]);
+  }, [positions, manageableCompanyNames, selectedCompanyFilter, searchTerm]);
 
   useEffect(() => {
     if (userRole !== 'superadmin' && manageableCompanies.length > 1) {
@@ -188,10 +199,29 @@ export default function PositionsPage() {
           </div>
         </CardHeader>
         <CardContent className="pt-6">
-          {canShowCompanyFilter && (
-            <div className="mb-6 p-4 border rounded-lg bg-muted/30 max-w-xs">
+          <div className="flex flex-col sm:flex-row gap-4 mb-6 p-4 border rounded-lg bg-muted/30">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder={canShowCompanyFilter ? "Cari nama jabatan, departemen, atau perusahaan..." : "Cari nama jabatan atau departemen..."}
+                className="pl-9 pr-9 bg-background"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm("")}
+                  aria-label="Hapus pencarian"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+            {canShowCompanyFilter && (
               <Select value={selectedCompanyFilter} onValueChange={setSelectedCompanyFilter}>
-                <SelectTrigger>
+                <SelectTrigger className="w-full sm:w-[240px]">
                   <SelectValue placeholder="Filter Perusahaan" />
                 </SelectTrigger>
                 <SelectContent>
@@ -201,8 +231,8 @@ export default function PositionsPage() {
                   ))}
                 </SelectContent>
               </Select>
-            </div>
-          )}
+            )}
+          </div>
           <Table>
             <TableHeader>
               <TableRow>
@@ -222,6 +252,13 @@ export default function PositionsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
+              {filteredPositions.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={canShowCompanyFilter ? 5 : 4} className="h-24 text-center text-muted-foreground">
+                    Tidak ada data jabatan yang sesuai.
+                  </TableCell>
+                </TableRow>
+              )}
               {filteredPositions.map((position) => (
                 <TableRow key={position.id} data-state={selectedRowIds.includes(position.id) && "selected"}>
                   <TableCell padding="checkbox">

@@ -106,8 +106,8 @@ export function KpiPerformanceChart({ data, period }: KpiPerformanceChartProps) 
                     );
                   }}
                 >
-                  {performanceData.map((entry) => (
-                    <Cell key={entry.status} fill={typedChartConfig[entry.status as keyof typeof typedChartConfig].color} />
+                  {performanceData.map((entry, idx) => (
+                    <Cell key={`${entry.status}-${idx}`} fill={typedChartConfig[entry.status as keyof typeof typedChartConfig].color} />
                   ))}
                 </Pie>
                 <Legend

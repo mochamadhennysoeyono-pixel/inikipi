@@ -64,7 +64,13 @@ export function PositionFormDialog({
 
   const departmentOptions = useMemo(() => {
     if (!selectedCompany) return [];
-    return departments.filter(d => d.company === selectedCompany);
+    const unique = new Map<string, Department>();
+    departments
+      .filter(d => d.company === selectedCompany && d.name)
+      .forEach(d => {
+        if (!unique.has(d.name)) unique.set(d.name, d);
+      });
+    return Array.from(unique.values());
   }, [departments, selectedCompany]);
 
   useEffect(() => {
@@ -146,8 +152,8 @@ export function PositionFormDialog({
                           </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                          {departmentOptions.map(d => (
-                              <SelectItem key={d.id} value={d.name}>{d.name}</SelectItem>
+                          {departmentOptions.map((d, idx) => (
+                              <SelectItem key={`${d.id}-${idx}`} value={d.name}>{d.name}</SelectItem>
                           ))}
                           </SelectContent>
                       </Select>

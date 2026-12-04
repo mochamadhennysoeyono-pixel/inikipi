@@ -232,8 +232,8 @@ export default function SetupKpiPage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Semua Departemen</SelectItem>
-                    {departmentOptions.map(d => (
-                      <SelectItem key={d} value={d}>{d}</SelectItem>
+                    {departmentOptions.map((d, idx) => (
+                      <SelectItem key={`${d}-${idx}`} value={d}>{d}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -243,8 +243,8 @@ export default function SetupKpiPage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Semua Jabatan</SelectItem>
-                    {positionOptions.map(p => (
-                      <SelectItem key={p} value={p}>{p}</SelectItem>
+                    {positionOptions.map((p, idx) => (
+                      <SelectItem key={`${p}-${idx}`} value={p}>{p}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>

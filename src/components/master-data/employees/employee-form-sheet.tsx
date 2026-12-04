@@ -136,12 +136,24 @@ export function EmployeeFormSheet({
 
   const departmentOptions = useMemo(() => {
     if (!companyForForm) return [];
-    return departments.filter(d => d.company === companyForForm);
+    const unique = new Map<string, Department>();
+    departments
+      .filter(d => d.company === companyForForm && d.name)
+      .forEach(d => {
+        if (!unique.has(d.name)) unique.set(d.name, d);
+      });
+    return Array.from(unique.values());
   }, [departments, companyForForm]);
 
   const positionOptions = useMemo(() => {
     if (!departmentForForm) return [];
-    return positions.filter(p => p.company === companyForForm && p.department === departmentForForm);
+    const unique = new Map<string, Position>();
+    positions
+      .filter(p => p.company === companyForForm && p.department === departmentForForm && p.name)
+      .forEach(p => {
+        if (!unique.has(p.name)) unique.set(p.name, p);
+      });
+    return Array.from(unique.values());
   }, [positions, companyForForm, departmentForForm]);
 
   const supervisorOptions = useMemo(() => {
@@ -351,8 +363,8 @@ export function EmployeeFormSheet({
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                {departmentOptions.map(d => (
-                                    <SelectItem key={d.id} value={d.name}>{d.name}</SelectItem>
+                                {departmentOptions.map((d, idx) => (
+                                    <SelectItem key={`${d.id}-${idx}`} value={d.name}>{d.name}</SelectItem>
                                 ))}
                               </SelectContent>
                             </Select>
@@ -377,8 +389,8 @@ export function EmployeeFormSheet({
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                {positionOptions.map(p => (
-                                    <SelectItem key={p.id} value={p.name}>{p.name}</SelectItem>
+                                {positionOptions.map((p, idx) => (
+                                    <SelectItem key={`${p.id}-${idx}`} value={p.name}>{p.name}</SelectItem>
                                 ))}
                               </SelectContent>
                             </Select>

@@ -93,8 +93,8 @@ export function DonutChart({ data }: DonutChartProps) {
                 }}
                 labelLine={false}
               >
-                {chartData.map((entry) => (
-                  <Cell key={entry.name} fill={entry.fill} stroke={entry.fill} />
+                {chartData.map((entry, idx) => (
+                  <Cell key={`${entry.name}-${idx}`} fill={entry.fill} stroke={entry.fill} />
                 ))}
               </Pie>
             </PieChart>
@@ -103,8 +103,8 @@ export function DonutChart({ data }: DonutChartProps) {
       </div>
 
       <div className="w-1/2 flex flex-col justify-center gap-4 border-l pl-6">
-        {chartData.map((entry) => (
-          <div key={entry.name} className="flex items-start gap-2">
+        {chartData.map((entry, idx) => (
+          <div key={`${entry.name}-${idx}`} className="flex items-start gap-2">
             <span className="h-3.5 w-3.5 rounded-full mt-1 flex-shrink-0" style={{ backgroundColor: entry.fill }} />
             <div>
               <p className="text-sm font-medium text-muted-foreground">{chartConfig[entry.name as keyof typeof chartConfig].label}</p>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { ArrowLeft, Bot, Check, Download, FileSpreadsheet, Plus, Printer, Save, Sparkles, Trash2, Upload } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -486,15 +485,23 @@ export default function BusinessModelCanvasPage() {
   };
 
   const analyzeCoherence = async () => {
-    if (!aiReady || !apiKey || bmcBlocksCompleted !== 9) return;
+    if (!aiReady || bmcBlocksCompleted !== 9) return;
     setIsAnalyzing(true);
     try {
       const canvasSummary = canvasDefinitions.business.blocks.map((block) => `${block.title}: ${canvases.business[block.id].map((item) => item.text).join(" | ")}`).join("\n");
-      const client = new GoogleGenerativeAI(apiKey);
-      const generativeModel = client.getGenerativeModel({ model });
-      const response = await generativeModel.generateContent(`Anda adalah fasilitator strategi bisnis. Analisis koherensi Business Model Canvas berikut untuk bisnis bernama ${companyName || "tanpa nama"}. Berikan respons Bahasa Indonesia yang praktis untuk orang awam. Jangan membuat fakta baru. Nilai hanya konsistensi dari data yang tersedia. Balas HANYA JSON valid dengan struktur: {"score":number 0-100,"summary":"string singkat","strengths":["string"],"issues":[{"blocks":"nama blok","issue":"masalah sederhana","suggestion":"langkah praktis"}],"nextSteps":["string"]}. Maksimal 3 strengths, 3 issues, dan 3 nextSteps.\n\n${canvasSummary}`);
-      const raw = response.response.text().replace(/^```json\s*|\s*```$/g, "").trim();
-      const parsed = JSON.parse(raw) as CoherenceResult;
+      const res = await fetch("/api/ai-proxy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          promptId: "bmc_studio.coherence",
+          apiKey,
+          model,
+          input: { companyName, canvasSummary },
+        }),
+      });
+      if (!res.ok) throw new Error("AI proxy error");
+      const payload = await res.json();
+      const parsed = (payload.data ?? JSON.parse(payload.text)) as CoherenceResult;
       setCoherenceResult(parsed);
     } catch {
       toast.error("Analisis belum dapat dilakukan. Periksa API key dan model yang dipilih.");
@@ -504,15 +511,24 @@ export default function BusinessModelCanvasPage() {
   };
 
   const analyzeCrossCanvas = async () => {
-    if (!aiReady || !apiKey) return;
+    if (!aiReady) return;
     setIsCrossAnalyzing(true);
     try {
       const canvasSummary = Object.entries(canvasDefinitions).map(([canvasId, canvas]) => `${canvas.label}:\n${canvas.blocks.map((block) => `${block.title}: ${canvases[canvasId][block.id].map((item) => item.text).join(" | ") || "Belum diisi"}`).join("\n")}`).join("\n\n");
-      const client = new GoogleGenerativeAI(apiKey);
-      const generativeModel = client.getGenerativeModel({ model });
-      const response = await generativeModel.generateContent(`Anda adalah fasilitator strategi bisnis. Bandingkan Business Model Canvas, Value Proposition Canvas, dan Lean Canvas berikut. Fokus pada apakah masalah pelanggan, target pelanggan, solusi/nilai, saluran, dan pendapatan mengarah ke cerita bisnis yang sama. Berikan respons Bahasa Indonesia sederhana, praktis, dan jangan menciptakan fakta baru. Balas HANYA JSON valid: {"score":number 0-100,"summary":"string singkat","alignedPoints":["string"],"misalignments":[{"across":"canvas atau blok terkait","issue":"masalah sederhana","suggestion":"langkah praktis"}],"nextSteps":["string"]}. Maksimal 3 poin tiap daftar.\n\n${canvasSummary}`);
-      const raw = response.response.text().replace(/^```json\s*|\s*```$/g, "").trim();
-      setCrossCanvasResult(JSON.parse(raw) as CrossCanvasResult);
+      const res = await fetch("/api/ai-proxy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          promptId: "bmc_studio.cross_canvas",
+          apiKey,
+          model,
+          input: { canvasSummary },
+        }),
+      });
+      if (!res.ok) throw new Error("AI proxy error");
+      const payload = await res.json();
+      const parsed = (payload.data ?? JSON.parse(payload.text)) as CrossCanvasResult;
+      setCrossCanvasResult(parsed);
     } catch {
       toast.error("Analisis lintas-canvas belum dapat dilakukan. Periksa API key dan model Anda.");
     } finally {
@@ -521,7 +537,7 @@ export default function BusinessModelCanvasPage() {
   };
 
   const suggestValueProposition = async () => {
-    if (!aiReady || !apiKey) {
+    if (!aiReady) {
       toast.error("Tes API key BYOK terlebih dahulu dari halaman Galeri Tools.");
       return;
     }
@@ -529,12 +545,19 @@ export default function BusinessModelCanvasPage() {
     setIsSuggesting(true);
     try {
       const context = Object.values(canvases.business).flat().map((item) => item.text).join("; ");
-      const client = new GoogleGenerativeAI(apiKey);
-      const generativeModel = client.getGenerativeModel({ model });
-      const result = await generativeModel.generateContent(
-        `Anda adalah fasilitator strategi bisnis. Berikan maksimal 3 poin singkat Value Proposition dalam Bahasa Indonesia untuk ${companyName || "bisnis ini"}. Konteks canvas saat ini: ${context || "belum ada"}. Jawab sebagai daftar poin tanpa judul.`
-      );
-      const suggestions = result.response.text().split("\n").map((text) => text.replace(/^[-*\d.\s]+/, "").trim()).filter(Boolean);
+      const res = await fetch("/api/ai-proxy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          promptId: "bmc_studio.value_proposition",
+          apiKey,
+          model,
+          input: { companyName, context },
+        }),
+      });
+      if (!res.ok) throw new Error("AI proxy error");
+      const payload = await res.json();
+      const suggestions = String(payload.text || "").split("\n").map((text) => text.replace(/^[-*\d.\s]+/, "").trim()).filter(Boolean);
       if (!suggestions.length) throw new Error("Empty suggestion");
       setCanvases((current) => ({
         ...current,

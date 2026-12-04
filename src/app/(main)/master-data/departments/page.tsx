@@ -27,7 +27,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { PlusCircle, MoreHorizontal, Network, ChevronDown, Trash2 } from "lucide-react";
+import { PlusCircle, MoreHorizontal, Network, ChevronDown, Trash2, Search, X } from "lucide-react";
 import type { Department, Company } from "@/types";
 import { DeleteConfirmationDialog } from "@/components/master-data/delete-confirmation-dialog";
 import { useMasterData } from "@/contexts/master-data-context";
@@ -175,6 +175,7 @@ export default function DepartmentsPage() {
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const { toast } = useToast();
   const [selectedCompanyFilter, setSelectedCompanyFilter] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useState<string>('');
 
   const userCompany = useMemo(() => {
     return companies.find(c => c.name === currentUser?.company);
@@ -205,8 +206,16 @@ export default function DepartmentsPage() {
       depts = depts.filter(d => d.company === selectedCompanyFilter);
     }
 
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+    if (normalizedSearch) {
+      depts = depts.filter(d =>
+        d.name?.toLowerCase().includes(normalizedSearch) ||
+        d.company?.toLowerCase().includes(normalizedSearch)
+      );
+    }
+
     return depts;
-  }, [departments, manageableCompanyNames, selectedCompanyFilter]);
+  }, [departments, manageableCompanyNames, selectedCompanyFilter, searchTerm]);
 
   useEffect(() => {
     if (userRole !== 'superadmin' && manageableCompanies.length > 1) {
@@ -317,10 +326,29 @@ export default function DepartmentsPage() {
           </div>
         </CardHeader>
         <CardContent className="pt-6">
-          {canShowCompanyFilter && (
-            <div className="mb-6 p-4 border rounded-lg bg-muted/30 max-w-xs">
+          <div className="flex flex-col sm:flex-row gap-4 mb-6 p-4 border rounded-lg bg-muted/30">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder={canShowCompanyFilter ? "Cari nama departemen atau perusahaan..." : "Cari nama departemen..."}
+                className="pl-9 pr-9 bg-background"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm("")}
+                  aria-label="Hapus pencarian"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+            {canShowCompanyFilter && (
               <Select value={selectedCompanyFilter} onValueChange={setSelectedCompanyFilter}>
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="w-full sm:w-[240px]">
                   <SelectValue placeholder="Filter Perusahaan" />
                 </SelectTrigger>
                 <SelectContent>
@@ -330,8 +358,8 @@ export default function DepartmentsPage() {
                   ))}
                 </SelectContent>
               </Select>
-            </div>
-          )}
+            )}
+          </div>
           <Table>
             <TableHeader>
               <TableRow>
@@ -350,6 +378,13 @@ export default function DepartmentsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
+              {filteredDepartments.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={canShowCompanyFilter ? 4 : 3} className="h-24 text-center text-muted-foreground">
+                    Tidak ada data departemen yang sesuai.
+                  </TableCell>
+                </TableRow>
+              )}
               {filteredDepartments.map((department) => (
                 <TableRow key={department.id} data-state={selectedRowIds.includes(department.id) && "selected"}>
                   <TableCell padding="checkbox">

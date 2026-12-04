@@ -1,20 +1,27 @@
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-// Helper function to perform real API key validation with Google
+// Helper function to perform real API key validation via server-side AI proxy
 async function checkApiKey(provider: string, apiKey: string, modelName: string): Promise<boolean> {
-  if (!apiKey || provider !== "google") {
+  if (provider !== "google") {
     return false;
   }
 
   try {
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: modelName });
-    await model.generateContent("Reply with OK.");
-    return true;
+    const res = await fetch("/api/ai-proxy", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        promptId: "validate_key",
+        provider,
+        apiKey,
+        model: modelName,
+      }),
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return Boolean(data?.valid);
   } catch (error) {
-    // If the API call fails, it's likely due to an invalid key or a configuration issue on the Google Cloud project.
     console.error("Google API Key validation failed:", error);
     return false;
   }

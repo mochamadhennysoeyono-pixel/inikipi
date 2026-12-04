@@ -129,8 +129,13 @@ export function MemoComposerDialog({ isOpen, onOpenChange, replyToMemo }: MemoCo
         }
     });
 
+    const uniqueGroups = new Map<string, RecipientOption>();
+    groupOptions.forEach(opt => {
+        uniqueGroups.set(opt.value, opt);
+    });
+
     return [
-        ...groupOptions.sort((a,b) => a.label.localeCompare(b.label)),
+        ...Array.from(uniqueGroups.values()).sort((a,b) => a.label.localeCompare(b.label)),
         ...Array.from(uniqueIndividuals.values()).sort((a,b) => a.label.localeCompare(b.label))
     ];
 
@@ -251,8 +256,8 @@ export function MemoComposerDialog({ isOpen, onOpenChange, replyToMemo }: MemoCo
                                 >
                                 <div className="flex flex-wrap gap-1">
                                 {field.value?.length > 0 ? (
-                                    field.value.map(val => (
-                                         <span key={val} className="bg-muted text-foreground text-xs font-medium px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                                    field.value.map((val, idx) => (
+                                         <span key={`${val}-${idx}`} className="bg-muted text-foreground text-xs font-medium px-2 py-0.5 rounded-full inline-flex items-center gap-1">
                                             {recipientOptions.find(o => o.value === val)?.label || employees.find(e => e.id === val)?.name || val}
                                          </span>
                                     ))
@@ -271,10 +276,10 @@ export function MemoComposerDialog({ isOpen, onOpenChange, replyToMemo }: MemoCo
                                 <CommandList>
                                     <CommandEmpty>Tidak ada hasil.</CommandEmpty>
                                     <CommandGroup heading="Grup">
-                                    {recipientOptions.filter(o => o.type === 'group').map((option) => (
+                                    {recipientOptions.filter(o => o.type === 'group').map((option, idx) => (
                                         <CommandItem
-                                            key={option.value}
-                                            value={option.label}
+                                            key={`${option.value}-${idx}`}
+                                            value={`${option.label}__${option.value}`}
                                             onSelect={() => {
                                                 const currentValues = field.value || [];
                                                 const newValue = currentValues.includes(option.value)
@@ -297,10 +302,10 @@ export function MemoComposerDialog({ isOpen, onOpenChange, replyToMemo }: MemoCo
                                     ))}
                                     </CommandGroup>
                                     <CommandGroup heading="Individu">
-                                        {recipientOptions.filter(o => o.type === 'individual').map((option) => (
+                                        {recipientOptions.filter(o => o.type === 'individual').map((option, idx) => (
                                         <CommandItem
-                                            key={option.value}
-                                            value={option.label}
+                                            key={`${option.value}-${idx}`}
+                                            value={`${option.label}__${option.value}`}
                                             onSelect={() => {
                                                 const currentValues = field.value || [];
                                                 const newValue = currentValues.includes(option.value)

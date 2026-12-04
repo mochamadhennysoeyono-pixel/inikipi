@@ -430,8 +430,14 @@ export function ProgramForm({ program, filterCompany, setFilterCompany, filterDe
     return [];
   }, [userRole, isHoldingAdmin, userCompany, companies]);
 
-  const departmentOptions = React.useMemo(() => departments.filter(d => d.company === filterCompany).map(d => ({ label: d.name, value: d.name })), [departments, filterCompany]);
-  const positionOptions = React.useMemo(() => positions.filter(p => p.company === filterCompany).map(p => ({ label: p.name, value: p.name })), [positions, filterCompany]);
+  const departmentOptions = React.useMemo(() => {
+    const uniqueNames = [...new Set(departments.filter(d => d.company === filterCompany).map(d => d.name).filter(Boolean))];
+    return uniqueNames.map(name => ({ label: name, value: name }));
+  }, [departments, filterCompany]);
+  const positionOptions = React.useMemo(() => {
+    const uniqueNames = [...new Set(positions.filter(p => p.company === filterCompany).map(p => p.name).filter(Boolean))];
+    return uniqueNames.map(name => ({ label: name, value: name }));
+  }, [positions, filterCompany]);
   const employeeOptions = React.useMemo(() => employees.filter(e => e.company === filterCompany && e.status === 'Aktif').map(e => ({ label: e.name, value: e.id })), [employees, filterCompany]);
   const levelOptions: {label: string, value: Employee['level']}[] = [ { label: 'Direktur', value: 'Direktur' }, { label: 'Manager', value: 'Manager' }, { label: 'Supervisor', value: 'Supervisor' }, { label: 'Staff', value: 'Staff' }];
 

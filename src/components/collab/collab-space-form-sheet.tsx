@@ -113,9 +113,8 @@ export function CollabSpaceFormSheet({ isOpen, onOpenChange, space }: CollabSpac
 
   const deptOptions = useMemo(() => {
     if (!watchedCompany) return [];
-    return departments
-        .filter(d => d.company === watchedCompany)
-        .map(d => ({ label: d.name, value: d.name }));
+    const uniqueNames = [...new Set(departments.filter(d => d.company === watchedCompany).map(d => d.name).filter(Boolean))];
+    return uniqueNames.map(name => ({ label: name, value: name }));
   }, [departments, watchedCompany]);
 
   const posOptions = useMemo(() => {

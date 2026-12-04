@@ -45,9 +45,24 @@ export function MultiSelect({
 }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false);
 
-  const selectedLabels = value
-    .map(val => options.find(opt => opt.value === val)?.label)
-    .filter(Boolean) as string[];
+  const uniqueOptions = React.useMemo(() => {
+    const map = new Map<string, OptionType>();
+    options.forEach((opt) => {
+      if (opt && !map.has(opt.value)) {
+        map.set(opt.value, opt);
+      }
+    });
+    return Array.from(map.values());
+  }, [options]);
+
+  const selectedItems = React.useMemo(() => {
+    return value
+      .map((val) => {
+        const found = uniqueOptions.find((opt) => opt.value === val);
+        return found ? { value: val, label: found.label } : null;
+      })
+      .filter((item): item is { value: string; label: string } => item !== null);
+  }, [value, uniqueOptions]);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -60,10 +75,10 @@ export function MultiSelect({
           disabled={disabled}
         >
           <div className="flex flex-wrap gap-1 items-center">
-            {selectedLabels.length > 0 ? (
-              selectedLabels.map(label => (
-                <Badge variant="secondary" key={label} className="text-[10px] h-5 px-1.5 font-semibold">
-                  {label}
+            {selectedItems.length > 0 ? (
+              selectedItems.map((item, idx) => (
+                <Badge variant="secondary" key={`${item.value}-${idx}`} className="text-[10px] h-5 px-1.5 font-semibold">
+                  {item.label}
                 </Badge>
               ))
             ) : (
@@ -79,9 +94,10 @@ export function MultiSelect({
           <CommandList>
             <CommandEmpty>Tidak ada hasil.</CommandEmpty>
             <CommandGroup>
-              {options.map((option) => (
+              {uniqueOptions.map((option, idx) => (
                 <CommandItem
-                  key={option.value}
+                  key={`${option.value}-${idx}`}
+                  value={`${option.label}__${option.value}`}
                   onSelect={() => {
                     const newValue = value.includes(option.value)
                       ? value.filter((v) => v !== option.value)

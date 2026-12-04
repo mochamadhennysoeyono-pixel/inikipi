@@ -144,14 +144,14 @@ export function AppraisalMappingDialog({ isOpen, onOpenChange, setup, kboSetup, 
     }, [setup, kboSetup, employees, customMappings, activeLevels]);
     
     const departmentOptions = useMemo(() => {
-        return [...new Set(baseMappingData.map(m => m.subject.department))];
+        return [...new Set(baseMappingData.map(m => m.subject.department).filter(Boolean))];
     }, [baseMappingData]);
 
     const positionOptions = useMemo(() => {
         if (departmentFilter === 'all') {
-            return [...new Set(baseMappingData.map(m => m.subject.position))];
+            return [...new Set(baseMappingData.map(m => m.subject.position).filter(Boolean))];
         }
-        return [...new Set(baseMappingData.filter(m => m.subject.department === departmentFilter).map(m => m.subject.position))];
+        return [...new Set(baseMappingData.filter(m => m.subject.department === departmentFilter).map(m => m.subject.position).filter(Boolean))];
     }, [baseMappingData, departmentFilter]);
 
     const mappingData = useMemo(() => {
@@ -294,14 +294,14 @@ export function AppraisalMappingDialog({ isOpen, onOpenChange, setup, kboSetup, 
                     <SelectTrigger className="w-full sm:w-[200px]"><SelectValue /></SelectTrigger>
                     <SelectContent>
                         <SelectItem value="all">Semua Departemen</SelectItem>
-                        {departmentOptions.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                        {departmentOptions.map((d, idx) => <SelectItem key={`${d}-${idx}`} value={d}>{d}</SelectItem>)}
                     </SelectContent>
                  </Select>
                   <Select value={positionFilter} onValueChange={setPositionFilter}>
                     <SelectTrigger className="w-full sm:w-[200px]"><SelectValue /></SelectTrigger>
                     <SelectContent>
                         <SelectItem value="all">Semua Jabatan</SelectItem>
-                        {positionOptions.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+                        {positionOptions.map((p, idx) => <SelectItem key={`${p}-${idx}`} value={p}>{p}</SelectItem>)}
                     </SelectContent>
                  </Select>
             </div>

@@ -159,6 +159,16 @@ interface MultiSelectProps {
 function MultiSelect({ options, value, onChange, placeholder }: MultiSelectProps) {
   const [open, setOpen] = useState(false);
 
+  const uniqueOptions = useMemo(() => {
+    const map = new Map<string, { label: string; value: string }>();
+    options.forEach((opt) => {
+      if (opt && !map.has(opt.value)) {
+        map.set(opt.value, opt);
+      }
+    });
+    return Array.from(map.values());
+  }, [options]);
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -170,9 +180,9 @@ function MultiSelect({ options, value, onChange, placeholder }: MultiSelectProps
         >
           <div className="flex flex-wrap gap-1 w-[calc(100%-2rem)]">
             {value.length > 0
-              ? value.map(val => (
-                  <Badge variant="secondary" key={val} className="mr-1 mb-1">
-                    {options.find(opt => opt.value === val)?.label ?? val}
+              ? value.map((val, idx) => (
+                  <Badge variant="secondary" key={`${val}-${idx}`} className="mr-1 mb-1">
+                    {uniqueOptions.find(opt => opt.value === val)?.label ?? val}
                   </Badge>
                 ))
               : <span className="text-muted-foreground">{placeholder}</span>}
@@ -186,10 +196,10 @@ function MultiSelect({ options, value, onChange, placeholder }: MultiSelectProps
           <CommandList>
             <CommandEmpty>Tidak ada hasil.</CommandEmpty>
             <CommandGroup>
-              {options.map((option) => (
+              {uniqueOptions.map((option, idx) => (
                 <CommandItem
-                  key={option.value}
-                  value={option.label}
+                  key={`${option.value}-${idx}`}
+                  value={`${option.label}__${option.value}`}
                   onSelect={() => {
                     const newValue = value.includes(option.value)
                       ? value.filter((v) => v !== option.value)
@@ -715,16 +725,17 @@ export function CourseFormSheet({ isOpen, onOpenChange, course, isCloning, onSav
 
   const filteredDepartments = useMemo(() => {
       if (!watchedCompany) return [];
-      return departments.filter(d => d.company === watchedCompany);
+      const companyDepartments = departments.filter(d => d.company === watchedCompany && d.name);
+      return [...new Map(companyDepartments.map(d => [d.name, d])).values()];
   }, [departments, watchedCompany]);
 
   const filteredPositions = useMemo(() => {
     if (!watchedCompany) return [];
-    let companyPositions = positions.filter(p => p.company === watchedCompany);
+    let companyPositions = positions.filter(p => p.company === watchedCompany && p.name);
     if (watchedDepartments.length > 0) {
-      return companyPositions.filter(p => watchedDepartments.includes(p.department));
+      companyPositions = companyPositions.filter(p => watchedDepartments.includes(p.department));
     }
-    return companyPositions;
+    return [...new Map(companyPositions.map(p => [p.name, p])).values()];
   }, [positions, watchedCompany, watchedDepartments]);
 
   const filteredEmployees = useMemo(() => {

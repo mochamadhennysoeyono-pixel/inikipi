@@ -48,6 +48,8 @@ import {
   AlertCircle,
   Users,
   Loader2,
+  Search,
+  X,
 } from "lucide-react";
 import type { Employee, LoginStatus, Company, SubscriptionPlan } from "@/types";
 import { EmployeeFormSheet } from "@/components/master-data/employees/employee-form-sheet";
@@ -86,6 +88,7 @@ export default function EmployeesPage() {
 
   const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const [isSendingInvitation, setIsSendingInvitation] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
   const [filters, setFilters] = useState({
     company: "all",
     position: "all",
@@ -207,13 +210,22 @@ export default function EmployeesPage() {
         }
     }
 
+    const normalizedSearch = searchTerm.trim().toLowerCase();
+
     return baseEmployees.filter(employee => {
       const companyMatch = filters.company === 'all' || employee.company?.toLowerCase() === filters.company.toLowerCase();
       const departmentMatch = filters.department === 'all' || employee.department?.toLowerCase() === filters.department.toLowerCase();
       const positionMatch = filters.position === 'all' || employee.position?.toLowerCase() === filters.position.toLowerCase();
-      return companyMatch && departmentMatch && positionMatch;
+      const searchMatch =
+        !normalizedSearch ||
+        employee.name?.toLowerCase().includes(normalizedSearch) ||
+        employee.email?.toLowerCase().includes(normalizedSearch) ||
+        employee.company?.toLowerCase().includes(normalizedSearch) ||
+        employee.department?.toLowerCase().includes(normalizedSearch) ||
+        employee.position?.toLowerCase().includes(normalizedSearch);
+      return companyMatch && departmentMatch && positionMatch && searchMatch;
     });
-  }, [employees, filters, userRole, currentUser, isHoldingAdmin, manageableCompanies]);
+  }, [employees, filters, searchTerm, userRole, currentUser, isHoldingAdmin, manageableCompanies]);
 
 
   const uniqueDepartmentOptions = useMemo(() => {
@@ -226,7 +238,7 @@ export default function EmployeesPage() {
     } else if (userRole !== 'superadmin' && !isHoldingAdmin && currentUser) {
         relevantDepartments = relevantDepartments.filter(d => d.company?.toLowerCase() === currentUser.company?.toLowerCase());
     }
-    return [...new Set(relevantDepartments.map(d => d.name))];
+    return [...new Set(relevantDepartments.map(d => d.name).filter(Boolean))];
   }, [departments, filters.company, isHoldingAdmin, manageableCompanies, userRole, currentUser]);
   
   const uniquePositionOptions = useMemo(() => {
@@ -244,7 +256,7 @@ export default function EmployeesPage() {
     if (filters.department !== 'all') {
       relevantPositions = relevantPositions.filter(p => p.department?.toLowerCase() === filters.department.toLowerCase());
     }
-    return [...new Set(relevantPositions.map(p => p.name))];
+    return [...new Set(relevantPositions.map(p => p.name).filter(Boolean))];
   }, [positions, filters.company, filters.department, isHoldingAdmin, manageableCompanies, userRole, currentUser]);
   
   const handleSelectAll = (checked: boolean | "indeterminate") => {
@@ -649,45 +661,66 @@ export default function EmployeesPage() {
                     <AlertDescription>{quotaInfo.message}</AlertDescription>
                 </Alert>
             )}
-            <div className={cn(
-              "grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 p-4 border rounded-lg bg-muted/30",
-              showCompanyFilter ? "md:grid-cols-3" : "md:grid-cols-2"
-            )}>
-              {showCompanyFilter && (
-                <Select value={filters.company} onValueChange={(value) => handleFilterChange('company', value)}>
+            <div className="flex flex-col gap-4 mb-6 p-4 border rounded-lg bg-muted/30">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Cari nama karyawan, perusahaan, departemen, atau jabatan..."
+                  className="pl-9 pr-9 bg-background"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm("")}
+                    aria-label="Hapus pencarian"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+              <div className={cn(
+                "grid grid-cols-1 sm:grid-cols-2 gap-4",
+                showCompanyFilter ? "md:grid-cols-3" : "md:grid-cols-2"
+              )}>
+                {showCompanyFilter && (
+                  <Select value={filters.company} onValueChange={(value) => handleFilterChange('company', value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Filter Perusahaan" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Semua Perusahaan</SelectItem>
+                      {manageableCompanies.map(company => (
+                        <SelectItem key={company.id} value={company.name}>{company.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+                <Select value={filters.department} onValueChange={(value) => handleFilterChange('department', value)}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Filter Perusahaan" />
+                    <SelectValue placeholder="Filter Departemen" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Semua Perusahaan</SelectItem>
-                    {manageableCompanies.map(company => (
-                      <SelectItem key={company.id} value={company.name}>{company.name}</SelectItem>
+                    <SelectItem value="all">Semua Departemen</SelectItem>
+                     {uniqueDepartmentOptions.map((department, idx) => (
+                      <SelectItem key={`${department}-${idx}`} value={department}>{department}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-              )}
-              <Select value={filters.department} onValueChange={(value) => handleFilterChange('department', value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Filter Departemen" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Semua Departemen</SelectItem>
-                   {uniqueDepartmentOptions.map(department => (
-                    <SelectItem key={department} value={department}>{department}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={filters.position} onValueChange={(value) => handleFilterChange('position', value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Filter Jabatan" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Semua Jabatan</SelectItem>
-                  {uniquePositionOptions.map(position => (
-                    <SelectItem key={position} value={position}>{position}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                <Select value={filters.position} onValueChange={(value) => handleFilterChange('position', value)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Filter Jabatan" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Semua Jabatan</SelectItem>
+                    {uniquePositionOptions.map((position, idx) => (
+                      <SelectItem key={`${position}-${idx}`} value={position}>{position}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           <div className="overflow-x-auto">
             <Table>
@@ -711,6 +744,13 @@ export default function EmployeesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
+                {filteredEmployees.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                      Tidak ada data karyawan yang sesuai.
+                    </TableCell>
+                  </TableRow>
+                )}
                 {filteredEmployees.map((employee) => (
                   <TableRow key={employee.id} data-state={selectedRowIds.includes(employee.id) && "selected"}>
                     <TableCell>

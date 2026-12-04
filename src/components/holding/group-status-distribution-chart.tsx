@@ -90,8 +90,8 @@ export default function GroupStatusDistributionChart({ performanceData }: GroupS
                   );
                 }}
               >
-                {chartData.map((entry) => (
-                  <Cell key={entry.name} fill={entry.fill} />
+                {chartData.map((entry, idx) => (
+                  <Cell key={`${entry.name}-${idx}`} fill={entry.fill} />
                 ))}
               </Pie>
               <Legend content={({ payload }) => (
